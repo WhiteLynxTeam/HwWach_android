@@ -1,6 +1,9 @@
 package ed.maevski.hwwach.data.repositories
 
 import ed.maevski.hwwach.data.local.TransactionRunner
+import ed.maevski.hwwach.data.local.dao.PhotoDao
+import ed.maevski.hwwach.data.mappers.PhotoDtoToDomainMapper
+import ed.maevski.hwwach.data.mappers.PhotoDomainToEntityMapper
 import ed.maevski.hwwach.data.local.dao.AssetDao
 import ed.maevski.hwwach.data.local.dao.AssetPhotoCrossRefDao
 import ed.maevski.hwwach.data.local.entity.AssetPhotoCrossRef
@@ -40,6 +43,9 @@ import kotlin.coroutines.cancellation.CancellationException
 class AssetRepositoryImpl @Inject constructor(
     private val transactionRunner: TransactionRunner,
     private val assetDao: AssetDao,
+    private val photoDao: PhotoDao,
+    private val photoDtoToDomainMapper: PhotoDtoToDomainMapper,
+    private val photoDomainToEntityMapper: PhotoDomainToEntityMapper,
     private val assetEntityToDomainMapper: AssetEntityToDomainMapper,
     private val assetDomainToEntityMapper: AssetDomainToEntityMapper,
     private val assetDtoToDomainMapper: AssetDtoToDomainMapper,
@@ -69,6 +75,16 @@ class AssetRepositoryImpl @Inject constructor(
                     transactionRunner {
                         gone.chunked(500).forEach { assetDao.deleteByServerUuids(it) }
                         upsertAssets(assets)
+                        body.assets.forEachIndexed { index, dto ->
+                            val photos = dto.photos ?: return@forEachIndexed
+                            val assetId = assets[index].clientId
+                            val rows = photos.map { photoDomainToEntityMapper.map(photoDtoToDomainMapper.map(it)) }
+                            photoDao.insertMissingPhotos(rows)
+                            assetPhotoCrossRefDao.deleteCrossRefsByAsset(assetId)
+                            assetPhotoCrossRefDao.insertCrossRefs(rows.map {
+                                AssetPhotoCrossRef(assetId, it.clientId, UploadStatusEnum.SYNCED.name)
+                            })
+                        }
                     }
                     DomainResult.Success(assets)
                 } else {

@@ -1,6 +1,7 @@
 package ed.maevski.hwwach.data.remote.model.asset
 
 import com.google.gson.annotations.SerializedName
+import ed.maevski.hwwach.data.remote.model.photo.PhotoDto
 
 data class AssetDto(
     @SerializedName("admin_comment") val adminComment: String?,
@@ -23,5 +24,6 @@ data class AssetDto(
     // unset / place / none / portable
     @SerializedName("location_kind") val locationKind: String? = null,
     @SerializedName("location_id") val locationId: String? = null,
+    @SerializedName("photos") val photos: List<PhotoDto>? = null,
     @SerializedName("location_path") val locationPath: String? = null,
 )

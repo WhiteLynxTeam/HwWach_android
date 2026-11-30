@@ -8,7 +8,7 @@ import javax.inject.Inject
 class PhotoDtoToDomainMapper @Inject constructor() {
     fun map(photoDto: PhotoDto): Photo {
         return Photo(
-            clientId = photoDto.clientId,
+            clientId = photoDto.clientId ?: photoDto.uuid,
             serverUuid = photoDto.uuid,
             localCreatedAt = System.currentTimeMillis(),
             status = UploadStatusEnum.SYNCED,

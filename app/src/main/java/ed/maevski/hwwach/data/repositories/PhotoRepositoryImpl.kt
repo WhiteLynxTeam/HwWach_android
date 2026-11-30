@@ -70,25 +70,9 @@ class PhotoRepositoryImpl @Inject constructor(
                     println("[SYNC_PHOTOS] Photo[$index] URL: ${dto.url}")
                 }
 
-                // Фиксим фото без clientId — используем serverUuid как fallback
-                val fixedPhotos = photosResponseDto.photos.map { dto ->
-                    if (dto.clientId == null) {
-                        println("[SYNC_PHOTOS] WARNING: Photo has null clientId, using uuid as fallback! uuid=${dto.uuid}")
-                        // Создаём копию DTO с clientId = uuid
-                        dto.copy(clientId = dto.uuid)
-                    } else {
-                        dto
-                    }
-                }
-
-                val nullClientIdCount = photosResponseDto.photos.count { it.clientId == null }
-                if (nullClientIdCount > 0) {
-                    println("[SYNC_PHOTOS] Fixed $nullClientIdCount photos with null clientId (used uuid as fallback)")
-                }
-
                 // Маппинг через Domain-слой (DTO → Domain → Entity) изолирует
                 // структуру локальной БД от сетевых ответов и переиспользует готовые мапперы.
-                val serverEntities = fixedPhotos.map { photoDto ->
+                val serverEntities = photosResponseDto.photos.map { photoDto ->
                     val domainPhoto = photoDtoToDomainMapper.map(photoDto)
                     val entityPhoto = photoDomainToEntityMapper.map(domainPhoto)
                     // ЛОГ 2: После двух маппингов

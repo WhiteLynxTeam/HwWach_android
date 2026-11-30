@@ -65,6 +65,9 @@ interface PhotoDao {
     @Query("UPDATE photos SET status = :status, errorMessage = :error WHERE clientId = :clientId")
     suspend fun updateStatusWithError(clientId: String, status: String, error: String?)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMissingPhotos(photos: List<PhotoEntity>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPhotos(photos: List<PhotoEntity>)
 
@@ -88,7 +91,7 @@ interface PhotoDao {
      * Удалить SYNCED фото, которых нет в списке (только полностью синхронизированные)
      * Не трогает PENDING/UPLOADING/UPLOADED/FAILED — они могут быть в процессе
      */
-    @Query("DELETE FROM photos WHERE status = 'SYNCED' AND clientId NOT IN (:clientIds)")
+    @Query("DELETE FROM photos WHERE status = 'SYNCED' AND clientId NOT IN (:clientIds) AND clientId NOT IN (SELECT photoClientId FROM asset_photo_cross_ref)")
     suspend fun deleteSyncedPhotosNotInList(clientIds: List<String>)
 
     /**

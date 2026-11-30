@@ -11,7 +11,12 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
 
+data class AssetPhotosResponse(val photos: List<ed.maevski.hwwach.data.remote.model.photo.PhotoDto>)
+
 interface AssetApi {
+    @GET("/assets/{id}/photos")
+    suspend fun getPhotos(@Path("id") id: String): Response<AssetPhotosResponse>
+
     @GET("/assets")
     suspend fun getAssets(): Response<AssetsResponseDto>
 

@@ -46,6 +46,7 @@ sealed class AssetDetailScreenEvent {
 data class AssetDetailScreenState(
     val asset: Asset? = null,
     val photos: List<Photo> = emptyList(),
+    val photoListMessage: String? = "Загружаем список фотографий…",
     val isLoading: Boolean = true,
     val errorMessage: String = "",
 

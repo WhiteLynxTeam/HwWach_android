@@ -56,6 +56,7 @@ fun ImageGallery(
     onLongClick: ((Photo) -> Unit)? = null,
     // подпись снимка полоской внизу плитки
     showNotes: Boolean = false,
+    onLoadMore: (() -> Unit)? = null,
 ) {
     val addTile = !selectionMode && showSourceSelector != null
     LazyVerticalGrid(
@@ -64,7 +65,7 @@ fun ImageGallery(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(photos.size + if (addTile) 1 else 0) { index ->
+        items(photos.size + if (addTile) 1 else 0, key = { photos.getOrNull(it)?.clientId ?: "add-photo" }) { index ->
             if (index < photos.size) {
                 val photo = photos[index]
                 val selected = photo.clientId in selectedIds
@@ -253,6 +254,11 @@ fun ImageGallery(
                         )
                     }
                 }
+            }
+        }
+        if (onLoadMore != null) {
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                androidx.compose.material3.TextButton(onClick = onLoadMore) { Text("Показать ещё 90") }
             }
         }
     }

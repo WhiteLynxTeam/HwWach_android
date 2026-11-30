@@ -21,6 +21,9 @@ interface PhotoDao {
     @Query("SELECT * FROM photos WHERE clientId = :clientId")
     fun getPhotosByClientId(clientId: String): Flow<List<PhotoEntity>>
 
+    @Query("SELECT p.* FROM photos p JOIN asset_photo_cross_ref r ON r.photoClientId = p.clientId WHERE r.assetClientId = :assetId ORDER BY r.rowid")
+    fun observeAssetPhotos(assetId: String): Flow<List<PhotoEntity>>
+
     /** Все фотографии */
     @Query("SELECT * FROM photos")
     fun getAllPhotos(): Flow<List<PhotoEntity>>

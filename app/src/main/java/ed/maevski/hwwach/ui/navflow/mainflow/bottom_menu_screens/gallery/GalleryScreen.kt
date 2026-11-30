@@ -85,6 +85,7 @@ fun GalleryScreen(
     onNavigateToCamera: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var visibleLimit by rememberSaveable(state.filter, state.hideAttached) { mutableStateOf(90) }
     var showSourceSheet by rememberSaveable { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
@@ -246,7 +247,8 @@ fun GalleryScreen(
 
             ImageGallery(
                 modifier = Modifier.weight(1f),
-                photos = state.visiblePhotos,
+                photos = state.visiblePhotos.take(visibleLimit),
+                onLoadMore = if (visibleLimit < state.visiblePhotos.size) ({ visibleLimit += 90 }) else null,
                 onImageClick = { id -> localOnAction(GalleryScreenAction.PhotoClick(id)) },
                 onDeleteClick = { photo -> localOnAction(GalleryScreenAction.RemovePhoto(photo)) },
                 showSourceSelector = { localOnAction(GalleryScreenAction.ShowSourceSelector) },

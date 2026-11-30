@@ -100,7 +100,8 @@ fun AssetDetailScreen(
                     
                     if (state.photos.isEmpty()) {
                         Text(
-                            text = "Нет прикрепленных фотографий",
+                            text = state.photoListMessage?.takeIf { state.asset?.serverUuid != null }
+                                ?: "Нет прикрепленных фотографий",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

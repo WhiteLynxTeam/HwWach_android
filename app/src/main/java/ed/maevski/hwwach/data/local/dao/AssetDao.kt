@@ -27,6 +27,9 @@ interface AssetDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAssets(assets: List<AssetEntity>): List<Long>
 
+    @Query("SELECT * FROM assets WHERE clientId IN (:ids)")
+    suspend fun findExisting(ids: List<String>): List<AssetEntity>
+
     @Upsert
     suspend fun upsertAssets(assets: List<AssetEntity>)
 

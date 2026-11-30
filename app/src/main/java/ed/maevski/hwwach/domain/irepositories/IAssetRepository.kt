@@ -8,6 +8,7 @@ import ed.maevski.hwwach.domain.models.UploadRunResult
 import kotlinx.coroutines.flow.Flow
 
 interface IAssetRepository {
+    suspend fun restoreMissingPhotoLinks(clientId: String, serverUuid: String): Boolean
 
     suspend fun hasAssets(): Int
     suspend fun getAssets(): DomainResult<List<Asset>>

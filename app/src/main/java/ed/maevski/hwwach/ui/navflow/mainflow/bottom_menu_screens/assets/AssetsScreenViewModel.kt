@@ -35,7 +35,7 @@ class AssetsScreenViewModel @Inject constructor(
         // Сервер только обновляет базу (LoadAssets на ON_RESUME)
         assetRepository.getAssetsFlow()
             .onEach { list ->
-                _state.update { s -> s.copy(allAssets = list.sortedByDescending { it.createdAt ?: it.localCreatedAt }) }
+                _state.update { s -> s.copy(allAssets = list.sortedWith(compareByDescending<ed.maevski.hwwach.domain.models.Asset> { it.createdAt ?: it.localCreatedAt }.thenBy { it.clientId })) }
             }
             .launchIn(viewModelScope)
     }

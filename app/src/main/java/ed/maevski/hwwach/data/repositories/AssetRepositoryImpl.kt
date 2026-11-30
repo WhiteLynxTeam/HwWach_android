@@ -62,6 +62,27 @@ class AssetRepositoryImpl @Inject constructor(
         return assetDao.hasAssets()
     }
 
+    override suspend fun restoreMissingPhotoLinks(clientId: String, serverUuid: String): Boolean {
+        return try {
+            if (assetPhotoCrossRefDao.getPhotoIdsByAsset(clientId).isNotEmpty()) return true
+            val photos = assetApi.getPhotos(serverUuid).body()?.photos ?: return false
+            transactionRunner {
+                val current = assetDao.getByClientId(clientId)
+                if (current?.serverUuid == serverUuid && assetPhotoCrossRefDao.getPhotoIdsByAsset(clientId).isEmpty()) {
+                    val rows = photos.map { photoDomainToEntityMapper.map(photoDtoToDomainMapper.map(it)) }
+                    photoDao.insertMissingPhotos(rows)
+                    assetPhotoCrossRefDao.insertCrossRefs(rows.map {
+                        AssetPhotoCrossRef(clientId, it.clientId, UploadStatusEnum.SYNCED.name)
+                    })
+                }
+            }
+            true
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            false
+        }
+    }
+
     override suspend fun getAssets(): DomainResult<List<Asset>> {
         return try {
             val response = assetApi.getAssets()
@@ -312,7 +333,13 @@ class AssetRepositoryImpl @Inject constructor(
     }
 
     suspend fun upsertAssets(assets: List<Asset>) {
-        val entities = assets.map { assetDomainToEntityMapper.map(it) }
-        assetDao.upsertAssets(entities)
+        for (batch in assets.chunked(500)) {
+            val existing = assetDao.findExisting(batch.map { it.clientId }).associateBy { it.clientId }
+            val entities = batch.map { asset ->
+                val row = assetDomainToEntityMapper.map(asset)
+                row.copy(localCreatedAt = existing[row.clientId]?.localCreatedAt ?: row.localCreatedAt)
+            }
+            assetDao.upsertAssets(entities)
+        }
     }
 }

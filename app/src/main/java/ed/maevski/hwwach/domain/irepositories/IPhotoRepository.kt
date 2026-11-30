@@ -11,6 +11,7 @@ interface IPhotoRepository {
      */
     suspend fun syncPhotos(): DomainResult<Unit>
 
+    fun observeAssetPhotos(assetId: String): Flow<List<Photo>>
     fun getPhotosFlow(clientId: String): Flow<List<Photo>>
     suspend fun getPhotoByClientId(clientId: String): Photo?
     fun getAllPhotosFlow(): Flow<List<Photo>>

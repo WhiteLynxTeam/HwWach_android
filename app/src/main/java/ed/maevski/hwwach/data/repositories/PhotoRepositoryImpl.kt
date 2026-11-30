@@ -95,6 +95,14 @@ class PhotoRepositoryImpl @Inject constructor(
      * Возвращает Flow со списком фото для конкретного clientId.
      * Фильтрация по наличии локального файла выполняется на уровне маппинга.
      */
+    override fun observeAssetPhotos(assetId: String): Flow<List<Photo>> =
+        photoDao.observeAssetPhotos(assetId).map { rows ->
+            rows.map { row ->
+                val local = row.localFilePath?.takeIf(fileStorage::fileExists)
+                photoEntityToDomainMapper.map(row.copy(localFilePath = local))
+            }
+        }
+
     override fun getPhotosFlow(clientId: String): Flow<List<Photo>> {
         return photoDao.getPhotosByClientId(clientId).map { entities ->
             entities.map { entity ->

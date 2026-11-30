@@ -1,59 +1,35 @@
 package ed.maevski.hwwach.common.extensions
 
-import androidx.annotation.DrawableRes
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import android.util.Log
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
-import coil3.request.crossfade
-import coil3.request.error
-import coil3.request.fallback
-import coil3.request.placeholder
+import coil3.size.Size
 import ed.maevski.hwwach.BuildConfig
-import ed.maevski.hwwach.R
 import ed.maevski.hwwach.domain.models.Photo
+import me.saket.telephoto.zoomable.rememberZoomableState
+import me.saket.telephoto.zoomable.zoomable
 
-/**
- * Загрузка изображения с приоритетом localPath > remoteUrl (через прокси).
- *
- * PhotoRepository гарантирует: если файл был удалён, localPath = null.
- * Поэтому здесь достаточно тривиального выражения — это не бизнес-логика,
- * а чистая передача данных в Coil.
- */
 @Composable
 fun PriorityAsyncImage(
     photo: Photo,
     contentDescription: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
-    @DrawableRes placeholderResId: Int = R.drawable.ic_add_photo,
 ) {
-
-    val context = LocalContext.current
-
-    // Создаем модель только если изменились ключевые данные
-    val model = remember(photo.localPath, photo.serverUuid, placeholderResId) {
-        val imageSource = photo.localPath ?: photo.serverUuid?.let { uuid ->
-            "${BuildConfig.BASE_MAIN_URL}photos/$uuid/download"
-        }
-        ImageRequest.Builder(context)
-            .data(imageSource)
-            .crossfade(300)
-            .placeholder(placeholderResId)
-            .error(placeholderResId)
-            .fallback(placeholderResId) // Показываем, если и local, и remote == null
-            .build()
-    }
-
-    AsyncImage(
-        model = model,
-        contentDescription = contentDescription,
-        modifier = modifier,
-        contentScale = contentScale,
-    )
+    PhotoImage(photo, "thumb", contentDescription, modifier, Modifier, contentScale)
 }
 
 @Composable
@@ -61,26 +37,62 @@ fun PriorityZoomableAsyncImage(
     photo: Photo,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    @DrawableRes placeholderResId: Int = R.drawable.ic_add_photo,
+) = key(photo.clientId) {
+    val zoom = rememberZoomableState()
+    var original by remember { mutableStateOf(false) }
+    val enlarged = (zoom.zoomFraction ?: 0f) > 0.02f
+    LaunchedEffect(enlarged) { if (enlarged) original = true }
+    PhotoImage(photo, if (original) "original" else "screen", contentDescription,
+        modifier, Modifier.zoomable(zoom), ContentScale.Fit)
+}
+
+private enum class LoadState { Loading, Ready, Failed }
+
+@Composable
+private fun PhotoImage(
+    photo: Photo,
+    variant: String,
+    description: String?,
+    modifier: Modifier,
+    imageModifier: Modifier,
+    scale: ContentScale,
 ) {
+    val url = photo.serverUuid?.let { "${BuildConfig.BASE_MAIN_URL}photos/$it/download" }
+    val source = photo.localPath ?: url?.let { if (variant == "original") it else "$it?size=$variant" }
     val context = LocalContext.current
-
-    val model = remember(photo.localPath, photo.serverUuid, placeholderResId) {
-        val imageSource = photo.localPath ?: photo.serverUuid?.let { uuid ->
-            "${BuildConfig.BASE_MAIN_URL}photos/$uuid/download"
-        }
-        ImageRequest.Builder(context)
-            .data(imageSource)
-            .crossfade(300)
-            .placeholder(placeholderResId)
-            .error(placeholderResId)
-            .fallback(placeholderResId)
-            .build()
+    var previous by remember(photo.clientId) { mutableStateOf<Painter?>(null) }
+    var attempt by remember(source) { mutableIntStateOf(0) }
+    var state by remember(source, attempt) { mutableStateOf(LoadState.Loading) }
+    val request = remember(source, variant) {
+        ImageRequest.Builder(context).data(source).apply {
+            if (variant != "thumb") size(Size.ORIGINAL)
+            if (photo.localPath == null && variant == "screen" && url != null) {
+                placeholderMemoryCacheKey("$url?size=thumb")
+            }
+            if (source != null && photo.localPath == null) memoryCacheKey(source)
+        }.build()
     }
-
-    me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage(
-        model = model,
-        contentDescription = contentDescription,
-        modifier = modifier,
-    )
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().then(imageModifier)) {
+            key(source, attempt) {
+                AsyncImage(
+                    model = request, contentDescription = description, modifier = Modifier.fillMaxSize(),
+                    contentScale = scale, placeholder = previous, error = previous,
+                    onSuccess = {
+                        previous = it.painter
+                        state = LoadState.Ready
+                    },
+                    onError = {
+                        Log.w("HwWachPhoto", "Load failed: ${photo.serverUuid} $variant ${it.result.throwable.javaClass.simpleName}")
+                        state = LoadState.Failed
+                    },
+                )
+            }
+        }
+        when (state) {
+            LoadState.Loading -> CircularProgressIndicator(Modifier.size(24.dp))
+            LoadState.Failed -> TextButton(onClick = { attempt++ }) { Text("Повторить") }
+            LoadState.Ready -> Unit
+        }
+    }
 }

@@ -3,7 +3,6 @@ package ed.maevski.hwwach.ui.navflow.mainflow.assetdetail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import ed.maevski.hwwach.data.local.dao.AssetPhotoCrossRefDao
 import ed.maevski.hwwach.domain.DomainResult
 import ed.maevski.hwwach.domain.irepositories.IAssetRepository
 import ed.maevski.hwwach.domain.irepositories.IAssetRolesRepository
@@ -29,7 +28,6 @@ class AssetDetailScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val assetRepository: IAssetRepository,
     private val photoRepository: IPhotoRepository,
-    private val crossRefDao: AssetPhotoCrossRefDao,
     private val rolesRepository: IAssetRolesRepository,
     private val orgRepository: IOrgRepository,
     private val userProfileRepository: IUserProfileRepository,
@@ -73,16 +71,15 @@ class AssetDetailScreenViewModel @Inject constructor(
             val uuid = asset?.serverUuid
             if (uuid != null && !serverInfoRequested) {
                 serverInfoRequested = true
+                viewModelScope.launch {
+                    val ready = assetRepository.restoreMissingPhotoLinks(clientId, uuid)
+                    _state.update { it.copy(photoListMessage = if (ready) null else "Не удалось загрузить список фотографий") }
+                }
                 loadServerInfo(uuid)
             }
         }.launchIn(viewModelScope)
 
-        // Collect photos via cross references
-        crossRefDao.getCrossRefsByAsset(clientId).onEach { crossRefs ->
-            val photoClientIds = crossRefs.map { it.photoClientId }
-            val photos = photoClientIds.mapNotNull { id ->
-                photoRepository.getPhotoByClientId(id)
-            }
+        photoRepository.observeAssetPhotos(clientId).onEach { photos ->
             _state.update { it.copy(photos = photos) }
         }.launchIn(viewModelScope)
     }

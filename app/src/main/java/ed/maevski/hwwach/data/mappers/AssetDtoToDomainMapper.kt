@@ -8,7 +8,6 @@ import ed.maevski.hwwach.domain.models.ModerationStatusEnum
 import ed.maevski.hwwach.domain.models.UploadStatusEnum
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.TimeZone
 import javax.inject.Inject
 
 class AssetDtoToDomainMapper @Inject constructor() {
@@ -38,18 +37,10 @@ class AssetDtoToDomainMapper @Inject constructor() {
 
     private fun parseIsoDate(dateString: String?): Long? {
         if (dateString.isNullOrBlank()) return null
-        return try {
-            val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
-            format.timeZone = TimeZone.getTimeZone("UTC")
-            format.parse(dateString)?.time
-        } catch (e: Exception) {
-            try {
-                val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
-                format.timeZone = TimeZone.getTimeZone("UTC")
-                format.parse(dateString)?.time
-            } catch (e2: Exception) {
-                null
-            }
+        val normalized = dateString.replace(Regex("""\.(\d+)(?=Z|[+-])""")) {
+            "." + it.groupValues[1].take(3).padEnd(3, '0')
         }
+        val pattern = if ('.' in normalized) "yyyy-MM-dd'T'HH:mm:ss.SSSXXX" else "yyyy-MM-dd'T'HH:mm:ssXXX"
+        return runCatching { SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }.parse(normalized)?.time }.getOrNull()
     }
 }

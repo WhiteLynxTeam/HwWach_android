@@ -12,6 +12,9 @@ import ed.maevski.hwwach.data.remote.model.org.VerifyCodeRequest
 import ed.maevski.hwwach.domain.DomainResult
 import ed.maevski.hwwach.domain.irepositories.IOrgRepository
 import ed.maevski.hwwach.domain.irepositories.ITokensRepository
+import ed.maevski.hwwach.data.remote.model.org.GrantPersonAccessRequest
+import ed.maevski.hwwach.domain.models.Employee
+import ed.maevski.hwwach.domain.models.EmployeeDetails
 import ed.maevski.hwwach.domain.models.InviteInfo
 import ed.maevski.hwwach.domain.models.OrgNumber
 import ed.maevski.hwwach.domain.models.OrgSearchItem
@@ -161,6 +164,47 @@ class OrgRepositoryImpl @Inject constructor(
         // новый человек сразу виден в списках выбора, без ожидания минутного кеша
         personsCache = personsCache?.plus(person)
         DomainResult.Success(person)
+    }
+
+    override suspend fun getEmployeeDirectory(): DomainResult<List<Employee>> = call {
+        val response = orgTokensApi.getEmployeeDirectory()
+        if (!response.isSuccessful) return@call responseErrorMapper.map(response)
+        val people = response.body() ?: return@call DomainResult.NetworkError("Пустой ответ сервера")
+        DomainResult.Success(people.map { person ->
+            Employee(
+                id = person.id,
+                fullName = person.fullName,
+                details = EmployeeDetails(
+                    lastName = person.lastName,
+                    firstName = person.firstName,
+                    middleName = person.middleName.orEmpty(),
+                    position = person.position.orEmpty(),
+                    phone = person.phone.orEmpty(),
+                ),
+                login = person.account?.login,
+                accountActive = person.account?.isActive == true,
+            )
+        })
+    }
+
+    override suspend fun saveEmployee(id: String?, details: EmployeeDetails): DomainResult<Unit> = call {
+        val request = CreatePersonRequest(
+            lastName = details.lastName.trim(),
+            firstName = details.firstName.trim(),
+            middleName = details.middleName.trim(),
+            position = details.position.trim(),
+            phone = details.phone.trim(),
+        )
+        val response = if (id == null) orgTokensApi.createPerson(request) else orgTokensApi.updatePerson(id, request)
+        if (!response.isSuccessful) return@call responseErrorMapper.map(response)
+        personsCache = null
+        DomainResult.Success(Unit)
+    }
+
+    override suspend fun grantEmployeeAccess(id: String, login: String, password: String): DomainResult<Unit> = call {
+        val response = orgTokensApi.grantPersonAccess(GrantPersonAccessRequest(id, login.trim(), password))
+        if (!response.isSuccessful) return@call responseErrorMapper.map(response)
+        DomainResult.Success(Unit)
     }
 
     override suspend fun requestMol(): DomainResult<Unit> = call {

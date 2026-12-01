@@ -6,6 +6,7 @@ sealed class ProfileAction {
     data object OnChangePasswordClicked : ProfileAction()
     data object OnLogoutClicked : ProfileAction()
     data object OnAdminClicked : ProfileAction()
+    data object OnEmployeesClicked : ProfileAction()
     data object OnAssignmentsClicked : ProfileAction()
     data object OnRequestMolClicked : ProfileAction()
 }
@@ -14,6 +15,7 @@ sealed class ProfileEvent {
     data object NavigateToChangePassword : ProfileEvent()
     data object NavigateToLogin : ProfileEvent()
     data object NavigateToAdmin : ProfileEvent()
+    data object NavigateToEmployees : ProfileEvent()
     data object NavigateToAssignments : ProfileEvent()
 }
 

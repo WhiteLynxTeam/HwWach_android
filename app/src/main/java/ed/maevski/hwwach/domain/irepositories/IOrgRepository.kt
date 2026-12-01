@@ -1,6 +1,8 @@
 package ed.maevski.hwwach.domain.irepositories
 
 import ed.maevski.hwwach.domain.DomainResult
+import ed.maevski.hwwach.domain.models.Employee
+import ed.maevski.hwwach.domain.models.EmployeeDetails
 import ed.maevski.hwwach.domain.models.InviteInfo
 import ed.maevski.hwwach.domain.models.OrgSearchItem
 import ed.maevski.hwwach.domain.models.PersonBrief
@@ -45,6 +47,10 @@ interface IOrgRepository {
         position: String?,
         isMol: Boolean,
     ): DomainResult<PersonBrief>
+    suspend fun getEmployeeDirectory(): DomainResult<List<Employee>>
+    suspend fun saveEmployee(id: String?, details: EmployeeDetails): DomainResult<Unit>
+    suspend fun grantEmployeeAccess(id: String, login: String, password: String): DomainResult<Unit>
+
     suspend fun requestMol(): DomainResult<Unit>
 
     // перечитать профиль и права (после смены роли, одобрения МОЛ)

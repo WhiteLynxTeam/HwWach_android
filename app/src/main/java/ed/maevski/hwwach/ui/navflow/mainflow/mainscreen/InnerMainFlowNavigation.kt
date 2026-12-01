@@ -34,6 +34,7 @@ class InnerMainFlowNavigation(
     private val onNavigateToChangePassword: () -> Unit,
     private val onNavigateToCamera: () -> Unit,
     private val onNavigateToAdmin: () -> Unit,
+    private val onNavigateToEmployees: () -> Unit,
     private val onNavigateToAssignments: () -> Unit,
     private val onLogout: () -> Unit,
     onFinished: (routeName: String) -> Unit
@@ -147,6 +148,7 @@ class InnerMainFlowNavigation(
                                     onNavigateToAdmin()
                                 }
 
+                                ProfileEvent.NavigateToEmployees -> onNavigateToEmployees()
                                 is ProfileEvent.NavigateToAssignments -> {
                                     onNavigateToAssignments()
                                 }

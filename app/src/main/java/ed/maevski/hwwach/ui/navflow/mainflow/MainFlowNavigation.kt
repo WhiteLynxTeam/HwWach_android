@@ -22,6 +22,7 @@ import ed.maevski.hwwach.ui.navflow.mainflow.addasset.AddAssetScreen
 import ed.maevski.hwwach.ui.navflow.mainflow.addasset.AddAssetScreenEvent
 import ed.maevski.hwwach.ui.navflow.mainflow.addasset.AddAssetScreenViewModel
 import ed.maevski.hwwach.ui.navflow.mainflow.assetdetail.AssetDetailScreen
+import ed.maevski.hwwach.ui.navflow.mainflow.employees.EmployeesScreen
 import ed.maevski.hwwach.ui.navflow.mainflow.assignments.AssignmentsScreen
 import ed.maevski.hwwach.ui.navflow.mainflow.assignments.AssignmentsViewModel
 import ed.maevski.hwwach.ui.navflow.mainflow.assetdetail.AssetDetailScreenEvent
@@ -73,6 +74,9 @@ class MainFlowNavigation(
                     },
                     onNavigateToAdmin = {
                         navController.navigate(AdminFlowNavigation.Routes.AdminHubScreen.route)
+                    },
+                    onNavigateToEmployees = {
+                        navController.navigate(Routes.EmployeesScreen.route) { launchSingleTop = true }
                     },
                     onNavigateToAssignments = {
                         navController.navigate(Routes.AssignmentsScreen.route)
@@ -260,6 +264,10 @@ class MainFlowNavigation(
 
             // ===== Камера (CameraX) =====
             // ===== МНЕ НАЗНАЧЕНО =====
+            composable(Routes.EmployeesScreen.route) {
+                EmployeesScreen(onBack = { navController.popBackStack() })
+            }
+
             composable(Routes.AssignmentsScreen.route) {
                 val viewModel = hiltViewModel<AssignmentsViewModel>()
                 val state by viewModel.state.collectAsStateWithLifecycle()
@@ -305,6 +313,7 @@ class MainFlowNavigation(
         data object AssetDetailScreen : Routes(route = "MainFlowNavigator.AssetDetailScreen/{clientId}")
         data object ChangePasswordScreen : Routes(route = "MainFlowNavigator.ChangePasswordScreen")
         data object CameraScreen : Routes(route = "MainFlowNavigator.CameraScreen")
+        data object EmployeesScreen : Routes(route = "MainFlowNavigator.EmployeesScreen")
         data object AssignmentsScreen : Routes(route = "MainFlowNavigator.AssignmentsScreen")
     }
 }

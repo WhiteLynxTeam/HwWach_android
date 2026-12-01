@@ -26,6 +26,22 @@ data class PersonBrief(
     val isActive: Boolean,
 )
 
+data class Employee(
+    val id: String,
+    val fullName: String,
+    val details: EmployeeDetails,
+    val login: String?,
+    val accountActive: Boolean,
+)
+
+data class EmployeeDetails(
+    val lastName: String = "",
+    val firstName: String = "",
+    val middleName: String = "",
+    val position: String = "",
+    val phone: String = "",
+)
+
 // Подтверждение назначения: всё применяется сразу, получатель потом подтверждает или отказывается
 enum class AckStatus {
     PENDING, ACCEPTED, DISPUTED;

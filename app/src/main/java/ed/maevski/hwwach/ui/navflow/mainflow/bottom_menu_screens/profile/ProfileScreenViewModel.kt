@@ -56,6 +56,11 @@ class ProfileScreenViewModel @Inject constructor(
                     _events.emit(ProfileEvent.NavigateToAdmin)
                 }
             }
+            ProfileAction.OnEmployeesClicked -> {
+                if (_state.value.isAdmin) {
+                    viewModelScope.launch { _events.emit(ProfileEvent.NavigateToEmployees) }
+                }
+            }
             is ProfileAction.OnAssignmentsClicked -> {
                 viewModelScope.launch {
                     _events.emit(ProfileEvent.NavigateToAssignments)

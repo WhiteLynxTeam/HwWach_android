@@ -57,14 +57,31 @@ data class PersonBriefDto(
     @SerializedName("position") val position: String? = null,
     @SerializedName("isMol") val isMol: Boolean = false,
     @SerializedName("isActive") val isActive: Boolean = true,
+    @SerializedName("lastName") val lastName: String = "",
+    @SerializedName("firstName") val firstName: String = "",
+    @SerializedName("middleName") val middleName: String? = null,
+    @SerializedName("phone") val phone: String? = null,
+    @SerializedName("account") val account: PersonAccountDto? = null,
 )
 
-// Завести человека без учётной записи (POST /persons, ts). Признак МОЛ сервер ставит только тому,
-// у кого право persons.manage; телефон здесь не передаём
+data class PersonAccountDto(
+    @SerializedName("login") val login: String,
+    @SerializedName("isActive") val isActive: Boolean,
+)
+
+// ФИО и должность доступны для быстрого добавления. МОЛ и телефон требуют persons.manage.
 data class CreatePersonRequest(
     @SerializedName("lastName") val lastName: String,
     @SerializedName("firstName") val firstName: String,
     @SerializedName("middleName") val middleName: String? = null,
     @SerializedName("position") val position: String? = null,
-    @SerializedName("isMol") val isMol: Boolean = false,
+    @SerializedName("isMol") val isMol: Boolean? = null,
+    @SerializedName("phone") val phone: String? = null,
+)
+
+data class GrantPersonAccessRequest(
+    @SerializedName("personId") val personId: String,
+    @SerializedName("login") val login: String,
+    @SerializedName("password") val password: String,
+    @SerializedName("roleCode") val roleCode: String = "member",
 )

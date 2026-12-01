@@ -81,6 +81,10 @@ object NetworkModule {
             .writeTimeout(30, TimeUnit.SECONDS)
             .build()
 
+    private val tokenLoggingInterceptor = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
+    }
+
     /** Клиент с токеном — для запросов, где нужна авторизация */
     @Provides
     @Singleton
@@ -92,9 +96,16 @@ object NetworkModule {
         OkHttpClient.Builder()
             .addInterceptor(tokenInterceptor)
             .authenticator(tokenAuthenticator)
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            })
+            .addInterceptor { chain ->
+                // Справочник содержит персональные данные, а выдача доступа — временный пароль.
+                val request = chain.request()
+                val resource = request.url.pathSegments.firstOrNull()
+                if (resource == "persons" || resource == "accounts") {
+                    chain.proceed(request)
+                } else {
+                    tokenLoggingInterceptor.intercept(chain)
+                }
+            }
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)

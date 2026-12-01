@@ -225,6 +225,14 @@ fun ProfileContent(
 
         if (isAdmin) {
             OutlinedButton(
+                onClick = { onAction(ProfileAction.OnEmployeesClicked) },
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text("Сотрудники", fontSize = 16.sp)
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedButton(
                 onClick = { onAction(ProfileAction.OnAdminClicked) },
                 modifier = Modifier
                     .fillMaxWidth()

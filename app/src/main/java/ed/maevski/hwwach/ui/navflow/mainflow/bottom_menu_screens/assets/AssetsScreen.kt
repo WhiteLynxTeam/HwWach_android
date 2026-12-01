@@ -79,8 +79,10 @@ fun AssetsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             value = state.query,
                             onValueChange = { onAction(AssetsScreenAction.Search(it)) },
-                            placeholder = { Text("Поиск: название, номер, место") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            placeholder = {
+                                Text("Название, номер, место", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Поиск") },
                             trailingIcon = {
                                 if (state.query.isNotEmpty()) {
                                     IconButton(onClick = { onAction(AssetsScreenAction.Search("")) }) {

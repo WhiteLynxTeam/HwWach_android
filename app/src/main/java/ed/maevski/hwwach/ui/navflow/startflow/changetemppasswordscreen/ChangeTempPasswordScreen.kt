@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.startflow.changetemppasswordscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -67,14 +69,14 @@ fun ChangeTempPasswordScreen(
                 ) {
                     Text(
                         modifier = Modifier.padding(bottom = 4.dp),
-                        text = "Смена временного пароля",
+                        text = stringResource(R.string.ui_temp_password_change),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Gray800
                     )
                     Text(
-                        text = "Пожалуйста, установите новый пароль",
+                        text = stringResource(R.string.ui_set_new_password),
                         fontSize = 16.sp,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Gray700,
@@ -86,7 +88,7 @@ fun ChangeTempPasswordScreen(
             
             LoginTextField(
                 value = state.login,
-                placeholderText = "Логин",
+                placeholderText = stringResource(R.string.ui_username),
                 type = TextFieldType.LOGIN,
                 onValueChange = { onAction(ChangeTempPasswordAction.InputLogin(it.replace(" ", ""))) }
             )
@@ -94,7 +96,7 @@ fun ChangeTempPasswordScreen(
 
             LoginTextField(
                 value = state.oldPassword,
-                placeholderText = "Временный пароль",
+                placeholderText = stringResource(R.string.ui_temp_password),
                 onValueChange = { onAction(ChangeTempPasswordAction.InputOldPassword(it)) },
                 type = TextFieldType.PASSWORD
             )
@@ -102,7 +104,7 @@ fun ChangeTempPasswordScreen(
 
             LoginTextField(
                 value = state.newPassword,
-                placeholderText = "Новый пароль",
+                placeholderText = stringResource(R.string.ui_new_password),
                 onValueChange = { onAction(ChangeTempPasswordAction.InputNewPassword(it)) },
                 type = TextFieldType.PASSWORD
             )
@@ -138,7 +140,7 @@ fun ChangeTempPasswordScreen(
                         Spacer(modifier = Modifier.size(8.dp))
                     }
                     Text(
-                        text = "Сменить пароль",
+                        text = stringResource(R.string.ui_change_password),
                         fontSize = 16.sp,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -175,7 +177,7 @@ fun ChangeTempPasswordScreen(
 
             TextButton(onClick = { onAction(ChangeTempPasswordAction.OnBackClicked) }) {
                 Text(
-                    text = "Назад к авторизации",
+                    text = stringResource(R.string.ui_back_to_sign_in),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = Blue800,

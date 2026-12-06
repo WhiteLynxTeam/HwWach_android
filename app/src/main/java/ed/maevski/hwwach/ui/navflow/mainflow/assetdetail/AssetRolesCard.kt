@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.assetdetail
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import ed.maevski.hwwach.domain.models.AssetLabels
+import ed.maevski.hwwach.ui.common.AssetLabels
 
 // За кем числится актив и кто с ним работает (3.2). Передачи применяются сразу,
 // получатель потом подтверждает или отказывается в «Мне назначено»
@@ -55,13 +57,13 @@ fun AssetRolesCard(state: AssetDetailScreenState, onAction: (AssetDetailScreenAc
                 )
                 return@Column
             }
-            Text(text = "Числится за (МОЛ)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = stringResource(R.string.ui_assigned_to), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
-                text = info.mol?.let { "${state.personName(it.personId)} · ${AssetLabels.ack(it.ackStatus)}" } ?: "Без МОЛ",
+                text = info.mol?.let { "${state.personName(it.personId)} · ${AssetLabels.ack(it.ackStatus)}" } ?: stringResource(R.string.ui_unassigned),
                 style = MaterialTheme.typography.bodyLarge
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Text(text = "Работают с активом", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = stringResource(R.string.ui_asset_users), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (info.users.isEmpty()) {
                 Text(text = "—", style = MaterialTheme.typography.bodyLarge)
             } else {
@@ -73,15 +75,15 @@ fun AssetRolesCard(state: AssetDetailScreenState, onAction: (AssetDetailScreenAc
             Spacer(modifier = Modifier.height(12.dp))
             if (state.canManageRoles && info.accountingStatus != "decommissioned") {
                 OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { onAction(AssetDetailScreenAction.OpenDialog(AssetDialog.TRANSFER_MOL)) }) {
-                    Text(if (info.mol == null) "Назначить МОЛ" else "Передать МОЛ")
+                    Text(if (info.mol == null) stringResource(R.string.ui_assign_responsible) else stringResource(R.string.ui_transfer_responsibility))
                 }
                 OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { onAction(AssetDetailScreenAction.OpenDialog(AssetDialog.ADD_USER)) }) {
-                    Text("Назначить работающего")
+                    Text(stringResource(R.string.ui_assign_asset_user))
                 }
             }
             if (info.accountingStatus != "decommissioned") {
                 OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { onAction(AssetDetailScreenAction.OpenDialog(AssetDialog.REPORT_FAULT)) }) {
-                    Text("Сообщить о неисправности")
+                    Text(stringResource(R.string.ui_report_fault))
                 }
             }
             if (state.infoMessage.isNotBlank() && state.dialog == null) {
@@ -110,10 +112,10 @@ private fun AssetDialogView(state: AssetDetailScreenState, dialog: AssetDialog, 
         title = {
             Text(
                 when {
-                    form != null -> "Новый человек"
-                    dialog == AssetDialog.TRANSFER_MOL -> if (info?.mol == null) "Назначить МОЛ" else "Передать МОЛ"
-                    dialog == AssetDialog.ADD_USER -> "Кто работает с активом"
-                    else -> "Сообщить о неисправности"
+                    form != null -> stringResource(R.string.ui_new_person)
+                    dialog == AssetDialog.TRANSFER_MOL -> if (info?.mol == null) stringResource(R.string.ui_assign_responsible) else stringResource(R.string.ui_transfer_responsibility)
+                    dialog == AssetDialog.ADD_USER -> stringResource(R.string.ui_asset_user_prompt)
+                    else -> stringResource(R.string.ui_report_fault)
                 }
             )
         },
@@ -127,7 +129,7 @@ private fun AssetDialogView(state: AssetDetailScreenState, dialog: AssetDialog, 
                         OutlinedTextField(
                             value = state.dialogText,
                             onValueChange = { onAction(AssetDetailScreenAction.InputText(it)) },
-                            placeholder = { Text("Что случилось") },
+                            placeholder = { Text(stringResource(R.string.ui_what_happened)) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -143,18 +145,18 @@ private fun AssetDialogView(state: AssetDetailScreenState, dialog: AssetDialog, 
         },
         confirmButton = {
             if (form != null) {
-                TextButton(enabled = !state.isSaving, onClick = { onAction(AssetDetailScreenAction.SaveNewPerson) }) { Text("Добавить") }
+                TextButton(enabled = !state.isSaving, onClick = { onAction(AssetDetailScreenAction.SaveNewPerson) }) { Text(stringResource(R.string.ui_add)) }
             } else {
                 TextButton(enabled = !state.isSaving, onClick = { onAction(AssetDetailScreenAction.ConfirmDialog) }) {
-                    Text(if (dialog == AssetDialog.REPORT_FAULT) "Отправить" else "Назначить")
+                    Text(if (dialog == AssetDialog.REPORT_FAULT) stringResource(R.string.ui_send) else stringResource(R.string.ui_assign))
                 }
             }
         },
         dismissButton = {
             if (form != null) {
-                TextButton(enabled = !state.isSaving, onClick = { onAction(AssetDetailScreenAction.CancelNewPerson) }) { Text("Назад") }
+                TextButton(enabled = !state.isSaving, onClick = { onAction(AssetDetailScreenAction.CancelNewPerson) }) { Text(stringResource(R.string.ui_back)) }
             } else {
-                TextButton(onClick = { onAction(AssetDetailScreenAction.CloseDialog) }) { Text("Отмена") }
+                TextButton(onClick = { onAction(AssetDetailScreenAction.CloseDialog) }) { Text(stringResource(R.string.ui_cancel)) }
             }
         }
     )
@@ -181,7 +183,7 @@ private fun PersonPicker(
                 dialog == AssetDialog.TRANSFER_MOL && canAddHere -> "В организации нет других МОЛ — добавьте человека ниже"
                 dialog == AssetDialog.TRANSFER_MOL -> "В организации нет других МОЛ — признак ставит администратор"
                 canAddHere -> "Нет подходящих людей — добавьте человека ниже"
-                else -> "Нет подходящих людей"
+                else -> stringResource(R.string.ui_no_eligible_people)
             },
             style = MaterialTheme.typography.bodyMedium
         )
@@ -208,7 +210,7 @@ private fun PersonPicker(
         TextButton(onClick = { onAction(AssetDetailScreenAction.StartNewPerson) }) {
             Icon(Icons.Default.PersonAdd, contentDescription = null)
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Новый человек")
+            Text(stringResource(R.string.ui_new_person))
         }
     }
     if (dialog == AssetDialog.TRANSFER_MOL) {
@@ -216,7 +218,7 @@ private fun PersonPicker(
         OutlinedTextField(
             value = state.dialogText,
             onValueChange = { onAction(AssetDetailScreenAction.InputText(it)) },
-            placeholder = { Text("Комментарий (необязательно)") },
+            placeholder = { Text(stringResource(R.string.ui_comment_optional)) },
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -240,13 +242,13 @@ private fun NewPersonFields(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(8.dp))
-        OutlinedTextField(form.lastName, { edit(form.copy(lastName = it)) }, label = { Text("Фамилия *") },
+        OutlinedTextField(form.lastName, { edit(form.copy(lastName = it)) }, label = { Text(stringResource(R.string.ui_last_name_required)) },
             singleLine = true, keyboardOptions = words, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(form.firstName, { edit(form.copy(firstName = it)) }, label = { Text("Имя *") },
+        OutlinedTextField(form.firstName, { edit(form.copy(firstName = it)) }, label = { Text(stringResource(R.string.ui_first_name_required)) },
             singleLine = true, keyboardOptions = words, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(form.middleName, { edit(form.copy(middleName = it)) }, label = { Text("Отчество") },
+        OutlinedTextField(form.middleName, { edit(form.copy(middleName = it)) }, label = { Text(stringResource(R.string.ui_middle_name)) },
             singleLine = true, keyboardOptions = words, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(form.position, { edit(form.copy(position = it)) }, label = { Text("Должность") },
+        OutlinedTextField(form.position, { edit(form.copy(position = it)) }, label = { Text(stringResource(R.string.ui_job_title)) },
             singleLine = true, modifier = Modifier.fillMaxWidth())
         if (canSetMol) {
             Row(

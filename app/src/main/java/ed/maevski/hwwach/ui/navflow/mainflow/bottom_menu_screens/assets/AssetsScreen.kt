@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.bottom_menu_screens.assets
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +58,7 @@ fun AssetsScreen(
             FloatingActionButton(
                 onClick = { onAction(AssetsScreenAction.AddAssetClicked) }
             ) {
-                Icon(imageVector = Icons.Default.Add, contentDescription = "Добавить актив")
+                Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.ui_add_asset))
             }
         }
     ) { paddingValues ->
@@ -80,13 +82,13 @@ fun AssetsScreen(
                             value = state.query,
                             onValueChange = { onAction(AssetsScreenAction.Search(it)) },
                             placeholder = {
-                                Text("Название, номер, место", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(stringResource(R.string.ui_search_assets_hint), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Поиск") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.ui_search)) },
                             trailingIcon = {
                                 if (state.query.isNotEmpty()) {
                                     IconButton(onClick = { onAction(AssetsScreenAction.Search("")) }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Очистить")
+                                        Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.ui_clear))
                                     }
                                 }
                             },
@@ -106,7 +108,7 @@ fun AssetsScreen(
                     if (state.assets.isEmpty()) {
                         item(key = "empty") {
                             Text(
-                                text = if (state.query.isBlank()) "Нет активов" else "Ничего не найдено",
+                                text = if (state.query.isBlank()) stringResource(R.string.ui_no_assets) else stringResource(R.string.ui_no_results),
                                 modifier = Modifier.padding(top = 24.dp)
                             )
                         }
@@ -217,7 +219,7 @@ fun AssetItem(
                         text = if (asset.status == UploadStatusEnum.FAILED) {
                             "Не отправлен: " + (asset.errorMessage ?: "ошибка")
                         } else {
-                            "Ждёт отправки"
+                            stringResource(R.string.ui_waiting_upload)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = if (asset.status == UploadStatusEnum.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -243,7 +245,7 @@ fun AssetItem(
             // Стрелка — индикатор перехода
             Icon(
                 imageVector = Icons.Default.ChevronRight,
-                contentDescription = "Открыть",
+                contentDescription = stringResource(R.string.ui_open),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
             )

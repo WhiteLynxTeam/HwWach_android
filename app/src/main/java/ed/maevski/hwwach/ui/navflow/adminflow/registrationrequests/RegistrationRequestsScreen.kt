@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.adminflow.registrationrequests
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -64,15 +66,15 @@ fun RegistrationRequestsScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
     ) {
         TopAppBar(
-            title = { Text(text = "Заявки на регистрацию") },
+            title = { Text(text = stringResource(R.string.ui_registration_requests)) },
             navigationIcon = {
                 IconButton(onClick = { onAction(RegistrationRequestsAction.OnBackPressed) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                 }
             },
             actions = {
                 IconButton(onClick = { onAction(RegistrationRequestsAction.OnRefresh) }) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.ui_refresh))
                 }
             }
         )
@@ -92,7 +94,7 @@ fun RegistrationRequestsScreen(
                     CenteredMessage(
                         title = "Не удалось загрузить заявки",
                         hint = state.errorMessage,
-                        buttonText = "Повторить",
+                        buttonText = stringResource(R.string.ui_retry),
                         onButtonClick = { onAction(RegistrationRequestsAction.OnRefresh) }
                     )
                 }

@@ -1,5 +1,6 @@
 package ed.maevski.hwwach.ui.common
 
+import ed.maevski.hwwach.R
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -16,24 +17,22 @@ import ed.maevski.hwwach.domain.models.OrgNumber
 object OrgInvite {
     fun link(number: String): String = BuildConfig.BASE_AUTH_URL.trimEnd('/') + "/org/" + number
 
-    fun shareText(number: String, organizationName: String?): String = buildString {
-        append("Приложение HwWach")
-        organizationName?.takeIf { it.isNotBlank() }?.let { append(" — «").append(it).append("»") }
-        append(".\nНомер организации: ").append(OrgNumber.format(number))
-        append("\nСсылка: ").append(link(number))
+    private fun shareText(context: Context, number: String, organizationName: String?): String {
+        val name = organizationName?.takeIf { it.isNotBlank() }?.let { "HwWach — «$it»" } ?: "HwWach"
+        return context.getString(R.string.ui_org_invite_message, name, OrgNumber.format(number), link(number))
     }
 
     fun copy(context: Context, number: String) {
         val clipboard = context.getSystemService(ClipboardManager::class.java)
-        clipboard.setPrimaryClip(ClipData.newPlainText("Номер организации", number))
-        Toast.makeText(context, "Номер скопирован", Toast.LENGTH_SHORT).show()
+        clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.ui_organization_number), number))
+        Toast.makeText(context, context.getString(R.string.ui_number_copied), Toast.LENGTH_SHORT).show()
     }
 
     fun share(context: Context, number: String, organizationName: String?) {
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, shareText(number, organizationName))
-        context.startActivity(Intent.createChooser(send, "Пригласить сотрудника"))
+            .putExtra(Intent.EXTRA_TEXT, shareText(context, number, organizationName))
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.ui_invite_employee)))
     }
 
     /** QR со ссылкой: камера телефона откроет страницу, а с неё — приложение. Чёрный по белому, с полем по краю. */

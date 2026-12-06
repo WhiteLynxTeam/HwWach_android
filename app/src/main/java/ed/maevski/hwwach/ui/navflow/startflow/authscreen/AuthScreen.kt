@@ -1,9 +1,13 @@
 package ed.maevski.hwwach.ui.navflow.startflow.authscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +41,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ed.maevski.hwwach.ui.navflow.startflow.LanguageMenu
 import androidx.compose.ui.unit.sp
 import ed.maevski.hwwach.domain.models.OrgNumber
 import ed.maevski.hwwach.domain.models.RegStatusEnum
@@ -67,8 +72,13 @@ fun AuthScreen(
             .padding(16.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally)
-        {
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            LanguageMenu(modifier = Modifier.align(Alignment.End))
+            Spacer(modifier = Modifier.height(8.dp))
+
             Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
@@ -79,13 +89,13 @@ fun AuthScreen(
                 ) {
                     Text(
                         modifier = Modifier.padding(bottom = 4.dp),
-                        text = "Добро пожаловать",
+                        text = stringResource(R.string.ui_welcome),
                         fontSize = 22.sp,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Gray800
                     )
                     Text(
-                        text = "Введите Ваш логин и пароль",
+                        text = stringResource(R.string.ui_enter_credentials),
                         fontSize = 16.sp,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Gray700
@@ -98,14 +108,14 @@ fun AuthScreen(
             Spacer(modifier = Modifier.height(20.dp))
             LoginTextField(
                 value = state.login,
-                placeholderText = "Логин",
+                placeholderText = stringResource(R.string.ui_username),
                 type = TextFieldType.LOGIN,
                 onValueChange = { onAction(AuthScreenAction.InputLogin(it.replace(" ", ""))) }
             )
             Spacer(modifier = Modifier.height(20.dp))
             LoginTextField(
                 value = state.password,
-                placeholderText = "Пароль",
+                placeholderText = stringResource(R.string.ui_password),
                 type = TextFieldType.PASSWORD,
                 onValueChange = { onAction(AuthScreenAction.InputPassword(it)) }
             )
@@ -142,7 +152,7 @@ fun AuthScreen(
                         Spacer(modifier = Modifier.size(8.dp))
                     }
                     Text(
-                        text = "Войти",
+                        text = stringResource(R.string.ui_sign_in),
                         fontSize = 16.sp,
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -165,11 +175,13 @@ fun AuthScreen(
                         uncheckedColor = Gray700
                     )
                 )
+                val consentPrefix = stringResource(R.string.ui_privacy_consent)
+                val policyLabel = stringResource(R.string.ui_privacy_policy)
                 val annotatedString = buildAnnotatedString {
-                    append("Я согласен с ")
+                    append(consentPrefix)
                     pushStringAnnotation(tag = "policy", annotation = "policy")
                     withStyle(style = SpanStyle(color = Blue800, textDecoration = TextDecoration.Underline)) {
-                        append("Политикой конфиденциальности")
+                        append(policyLabel)
                     }
                     pop()
                 }
@@ -197,7 +209,7 @@ fun AuthScreen(
                 onClick = { onAction(AuthScreenAction.OnForgotPasswordClicked) }
             ) {
                 Text(
-                    text = "Забыл пароль?",
+                    text = stringResource(R.string.ui_forgot_password),
                     fontSize = 14.sp,
                     color = Gray700,
                 )
@@ -241,7 +253,7 @@ fun AuthScreen(
             TextButton(onClick = { onAction(AuthScreenAction.OnRegClicked) })
             {
                 Text(
-                    text = "Регистрация",
+                    text = stringResource(R.string.ui_registration),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = Blue800,
@@ -252,7 +264,7 @@ fun AuthScreen(
             TextButton(onClick = { onAction(AuthScreenAction.OnOrgRegClicked) })
             {
                 Text(
-                    text = "Зарегистрировать организацию",
+                    text = stringResource(R.string.ui_register_org),
                     fontSize = 14.sp,
                     color = Gray700,
                 )
@@ -275,7 +287,7 @@ private fun OrgNumberBlock(state: AuthScreenState, onAction: (AuthScreenAction) 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = "Организация", fontSize = 12.sp, color = Gray700)
+                Text(text = stringResource(R.string.ui_organization), fontSize = 12.sp, color = Gray700)
                 Text(
                     text = "$remembered · ${OrgNumber.format(state.orgNumber)}",
                     fontSize = 14.sp,
@@ -284,14 +296,14 @@ private fun OrgNumberBlock(state: AuthScreenState, onAction: (AuthScreenAction) 
                 )
             }
             TextButton(onClick = { onAction(AuthScreenAction.OnChangeOrgClicked) }) {
-                Text(text = "Сменить", fontSize = 14.sp, color = Blue800)
+                Text(text = stringResource(R.string.ui_change), fontSize = 14.sp, color = Blue800)
             }
         }
         return
     }
     LoginTextField(
         value = state.orgNumber,
-        placeholderText = if (state.isOrgNumberRequired) "Номер организации" else "Номер организации (если знаете)",
+        placeholderText = if (state.isOrgNumberRequired) stringResource(R.string.ui_organization_number) else stringResource(R.string.ui_org_number_optional),
         type = TextFieldType.NUMBER,
         onValueChange = { onAction(AuthScreenAction.InputOrgNumber(it)) }
     )
@@ -300,9 +312,9 @@ private fun OrgNumberBlock(state: AuthScreenState, onAction: (AuthScreenAction) 
             .fillMaxWidth()
             .padding(top = 4.dp, start = 4.dp),
         text = when {
-            state.isOrgNumberInvalid -> "Номер неверный — проверьте цифры"
-            state.isOrgNumberRequired -> "Номер организации знает администратор"
-            else -> "Номер не нужен, если входите по почте"
+            state.isOrgNumberInvalid -> stringResource(R.string.ui_invalid_org_number)
+            state.isOrgNumberRequired -> stringResource(R.string.ui_ask_admin_org_number)
+            else -> stringResource(R.string.ui_org_number_not_needed_email)
         },
         fontSize = 12.sp,
         color = if (state.isOrgNumberInvalid) Red500 else Gray700,

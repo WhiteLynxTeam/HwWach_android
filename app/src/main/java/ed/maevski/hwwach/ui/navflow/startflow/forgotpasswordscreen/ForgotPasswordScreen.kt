@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.startflow.forgotpasswordscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
@@ -64,7 +66,7 @@ fun ForgotPasswordScreen(
         {
             Text(
                 modifier = Modifier.padding(bottom = 4.dp),
-                text = "Восстановление пароля",
+                text = stringResource(R.string.ui_password_recovery),
                 fontSize = 22.sp,
                 style = MaterialTheme.typography.bodyMedium,
                 color = Gray800
@@ -116,14 +118,14 @@ fun ForgotPasswordScreen(
 
             if (state.step == ForgotPasswordStep.DONE) {
                 Spacer(modifier = Modifier.height(16.dp))
-                MainButton(text = "Войти", isLoading = false) { onAction(ForgotPasswordAction.OnBackClicked) }
+                MainButton(text = stringResource(R.string.ui_sign_in), isLoading = false) { onAction(ForgotPasswordAction.OnBackClicked) }
             } else {
                 Spacer(modifier = Modifier.height(16.dp))
                 // Ссылка назад
                 TextButton(onClick = { onAction(ForgotPasswordAction.OnBackClicked) })
                 {
                     Text(
-                        text = "Назад к авторизации",
+                        text = stringResource(R.string.ui_back_to_sign_in),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         color = Blue800,
@@ -138,7 +140,7 @@ fun ForgotPasswordScreen(
 private fun InputStep(state: ForgotPasswordState, onAction: (ForgotPasswordAction) -> Unit) {
     LoginTextField(
         value = state.login,
-        placeholderText = "Почта или логин",
+        placeholderText = stringResource(R.string.ui_email_or_username),
         type = TextFieldType.LOGIN,
         onValueChange = { onAction(ForgotPasswordAction.InputLogin(it.replace(" ", ""))) }
     )
@@ -149,7 +151,7 @@ private fun InputStep(state: ForgotPasswordState, onAction: (ForgotPasswordActio
     }
     Spacer(modifier = Modifier.height(20.dp))
     MainButton(
-        text = if (state.isEmail) "Получить код" else "Отправить заявку администратору",
+        text = if (state.isEmail) stringResource(R.string.ui_get_code) else stringResource(R.string.ui_request_admin_reset),
         isLoading = state.isLoading,
     ) { onAction(ForgotPasswordAction.OnSubmitClicked) }
 }
@@ -158,26 +160,26 @@ private fun InputStep(state: ForgotPasswordState, onAction: (ForgotPasswordActio
 private fun CodeStep(state: ForgotPasswordState, onAction: (ForgotPasswordAction) -> Unit) {
     LoginTextField(
         value = state.code,
-        placeholderText = "Код из письма",
+        placeholderText = stringResource(R.string.ui_code_from_email),
         type = TextFieldType.NUMBER,
         onValueChange = { onAction(ForgotPasswordAction.InputCode(it)) }
     )
     Spacer(modifier = Modifier.height(12.dp))
     LoginTextField(
         value = state.newPassword,
-        placeholderText = "Новый пароль",
+        placeholderText = stringResource(R.string.ui_new_password),
         type = TextFieldType.PASSWORD,
         onValueChange = { onAction(ForgotPasswordAction.InputNewPassword(it)) }
     )
     Spacer(modifier = Modifier.height(12.dp))
     LoginTextField(
         value = state.repeatPassword,
-        placeholderText = "Повторите пароль",
+        placeholderText = stringResource(R.string.ui_repeat_password),
         type = TextFieldType.PASSWORD,
         onValueChange = { onAction(ForgotPasswordAction.InputRepeatPassword(it)) }
     )
     Spacer(modifier = Modifier.height(20.dp))
-    MainButton(text = "Сменить пароль", isLoading = state.isLoading) { onAction(ForgotPasswordAction.OnConfirmClicked) }
+    MainButton(text = stringResource(R.string.ui_change_password), isLoading = state.isLoading) { onAction(ForgotPasswordAction.OnConfirmClicked) }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -188,13 +190,13 @@ private fun CodeStep(state: ForgotPasswordState, onAction: (ForgotPasswordAction
             enabled = state.resendInSec == 0 && !state.isLoading,
         ) {
             Text(
-                text = if (state.resendInSec > 0) "Ещё раз через ${state.resendInSec} с" else "Отправить код ещё раз",
+                text = if (state.resendInSec > 0) "Ещё раз через ${state.resendInSec} с" else stringResource(R.string.ui_resend_code),
                 fontSize = 14.sp,
                 color = if (state.resendInSec > 0) Gray700 else Blue800,
             )
         }
         TextButton(onClick = { onAction(ForgotPasswordAction.OnChangeEmailClicked) }) {
-            Text(text = "Другой адрес", fontSize = 14.sp, color = Blue800)
+            Text(text = stringResource(R.string.ui_different_email), fontSize = 14.sp, color = Blue800)
         }
     }
 }
@@ -249,7 +251,7 @@ private fun OrgNumberBlock(state: ForgotPasswordState, onAction: (ForgotPassword
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = "Организация", fontSize = 12.sp, color = Gray700)
+                Text(text = stringResource(R.string.ui_organization), fontSize = 12.sp, color = Gray700)
                 Text(
                     text = "$remembered · ${OrgNumber.format(state.orgNumber)}",
                     fontSize = 14.sp,
@@ -258,14 +260,14 @@ private fun OrgNumberBlock(state: ForgotPasswordState, onAction: (ForgotPassword
                 )
             }
             TextButton(onClick = { onAction(ForgotPasswordAction.OnChangeOrgClicked) }) {
-                Text(text = "Сменить", fontSize = 14.sp, color = Blue800)
+                Text(text = stringResource(R.string.ui_change), fontSize = 14.sp, color = Blue800)
             }
         }
         return
     }
     LoginTextField(
         value = state.orgNumber,
-        placeholderText = if (state.isOrgNumberRequired) "Номер организации" else "Номер организации (если знаете)",
+        placeholderText = if (state.isOrgNumberRequired) stringResource(R.string.ui_organization_number) else stringResource(R.string.ui_org_number_optional),
         type = TextFieldType.NUMBER,
         onValueChange = { onAction(ForgotPasswordAction.InputOrgNumber(it)) }
     )
@@ -274,9 +276,9 @@ private fun OrgNumberBlock(state: ForgotPasswordState, onAction: (ForgotPassword
             .fillMaxWidth()
             .padding(top = 4.dp, start = 4.dp),
         text = when {
-            state.isOrgNumberInvalid -> "Номер неверный — проверьте цифры"
-            state.isOrgNumberRequired -> "Номер организации знает администратор"
-            else -> "Не помните номер — введите почту вместо логина"
+            state.isOrgNumberInvalid -> stringResource(R.string.ui_invalid_org_number)
+            state.isOrgNumberRequired -> stringResource(R.string.ui_ask_admin_org_number)
+            else -> stringResource(R.string.ui_org_number_use_email)
         },
         fontSize = 12.sp,
         color = if (state.isOrgNumberInvalid) Red500 else Gray700,

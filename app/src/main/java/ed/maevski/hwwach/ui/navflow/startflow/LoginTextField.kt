@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.startflow
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -80,7 +82,7 @@ fun LoginTextField(
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         imageVector = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
-                        contentDescription = if (passwordVisible) "Скрыть пароль" else "Показать пароль"
+                        contentDescription = if (passwordVisible) stringResource(R.string.ui_hide_password) else stringResource(R.string.ui_show_password)
                     )
                 }
             }
@@ -149,7 +151,7 @@ fun LoginTextFieldPreviewBoth() {
         Text("Неактивное (пусто)", fontWeight = FontWeight.Bold)
         LoginTextField(
             value = "",
-            placeholderText = "Логин",
+            placeholderText = stringResource(R.string.ui_username),
             onValueChange = {}
         )
 
@@ -158,7 +160,7 @@ fun LoginTextFieldPreviewBoth() {
         Text("Активное (заполнено)", fontWeight = FontWeight.Bold)
         LoginTextField(
             value = "user@example.com",
-            placeholderText = "Логин",
+            placeholderText = stringResource(R.string.ui_username),
             onValueChange = {}
         )
     }

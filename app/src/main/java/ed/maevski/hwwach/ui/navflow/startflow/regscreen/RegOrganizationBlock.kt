@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.startflow.regscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +42,7 @@ fun RegOrganizationBlock(
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "Организация",
+            text = stringResource(R.string.ui_organization),
             fontSize = 16.sp,
             style = MaterialTheme.typography.bodyMedium,
             color = Gray800,
@@ -49,19 +51,19 @@ fun RegOrganizationBlock(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ModeButton(
                 modifier = Modifier.weight(1f),
-                text = "Есть приглашение",
+                text = stringResource(R.string.ui_already_have_invite),
                 selected = state.orgMode == OrgMode.INVITE,
                 onClick = { onAction(RegScreenAction.SetOrgMode(OrgMode.INVITE)) }
             )
             ModeButton(
                 modifier = Modifier.weight(1f),
-                text = "По номеру",
+                text = stringResource(R.string.ui_by_number),
                 selected = state.orgMode == OrgMode.NUMBER,
                 onClick = { onAction(RegScreenAction.SetOrgMode(OrgMode.NUMBER)) }
             )
             ModeButton(
                 modifier = Modifier.weight(1f),
-                text = "Найти",
+                text = stringResource(R.string.ui_find),
                 selected = state.orgMode == OrgMode.SEARCH,
                 onClick = { onAction(RegScreenAction.SetOrgMode(OrgMode.SEARCH)) }
             )
@@ -97,7 +99,7 @@ fun RegOrganizationBlock(
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 13.sp
                 )
-                state.isOrgNumberComplete -> ActionButton(text = "Проверить номер", loading = state.isCheckingOrgNumber) {
+                state.isOrgNumberComplete -> ActionButton(text = stringResource(R.string.ui_check_org_number), loading = state.isCheckingOrgNumber) {
                     onAction(RegScreenAction.OnCheckOrgNumberClicked)
                 }
                 else -> Text(
@@ -121,20 +123,20 @@ fun RegOrganizationBlock(
                     style = MaterialTheme.typography.bodyMedium
                 )
             } else if (state.inviteCode.isNotBlank()) {
-                ActionButton(text = "Проверить код", loading = state.isCheckingInvite) {
+                ActionButton(text = stringResource(R.string.ui_check_invite_code), loading = state.isCheckingInvite) {
                     onAction(RegScreenAction.OnCheckInviteClicked)
                 }
             }
         } else {
             LoginTextField(
                 value = state.orgQuery,
-                placeholderText = "Название организации",
+                placeholderText = stringResource(R.string.ui_org_name),
                 onValueChange = { onAction(RegScreenAction.InputOrgQuery(it)) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             // кнопка появляется от 4 символов; запрос — только по нажатию
             if (state.canSearchOrg) {
-                ActionButton(text = "Найти", loading = state.isSearchingOrg) {
+                ActionButton(text = stringResource(R.string.ui_find), loading = state.isSearchingOrg) {
                     onAction(RegScreenAction.OnSearchOrgClicked)
                 }
             } else {

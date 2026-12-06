@@ -1,5 +1,8 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.bottom_menu_screens.gallery
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -142,7 +145,7 @@ fun GalleryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Info,
-                            contentDescription = "Информация",
+                            contentDescription = stringResource(R.string.ui_information),
                             tint = Blue800,
                             modifier = Modifier.size(24.dp)
                         )
@@ -193,9 +196,9 @@ fun GalleryScreen(
                         }
                         Text(
                             when {
-                                state.isServerSyncing -> "Синхронизация..."
-                                state.isUploading -> "Отправка..."
-                                else -> "Отправить фото"
+                                state.isServerSyncing -> stringResource(R.string.ui_syncing)
+                                state.isUploading -> stringResource(R.string.ui_uploading_progress)
+                                else -> stringResource(R.string.ui_upload_photos)
                             }
                         )
                     }
@@ -204,7 +207,7 @@ fun GalleryScreen(
                         TextButton(
                             onClick = { onAction(GalleryScreenAction.CancelSync) },
                         ) {
-                            Text("Отмена", color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.ui_cancel), color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -232,14 +235,14 @@ fun GalleryScreen(
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = { onAction(GalleryScreenAction.DismissNotice) }) {
-                        Icon(Icons.Default.Close, contentDescription = "Скрыть")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ui_hide))
                     }
                 }
             }
 
             if (state.photos.isNotEmpty() && state.visiblePhotos.isEmpty() && state.activeGroup == null) {
                 Text(
-                    "Здесь снимков нет",
+                    stringResource(R.string.ui_no_photos_here),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.outline,
                 )
@@ -274,20 +277,20 @@ fun GalleryScreen(
                     .padding(bottom = 32.dp)
             ) {
                 Text(
-                    text = "Добавить фото",
+                    text = stringResource(R.string.ui_add_photo),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp)
                 )
                 Text(
-                    text = state.activeGroup?.let { "В группу «${it.name}»" } ?: "Без группы",
+                    text = state.activeGroup?.let { "В группу «${it.name}»" } ?: stringResource(R.string.ui_no_group),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline,
                     modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)
                 )
 
                 ListItem(
-                    headlineContent = { Text("Сделать снимок") },
-                    leadingContent = { Icon(Icons.Default.PhotoCamera, contentDescription = "Камера") },
+                    headlineContent = { Text(stringResource(R.string.ui_take_photo)) },
+                    leadingContent = { Icon(Icons.Default.PhotoCamera, contentDescription = stringResource(R.string.ui_camera)) },
                     modifier = Modifier
                         .clickable {
                             showSourceSheet = false
@@ -297,8 +300,8 @@ fun GalleryScreen(
                 )
 
                 ListItem(
-                    headlineContent = { Text("Выбрать из галереи") },
-                    leadingContent = { Icon(Icons.Default.Image, contentDescription = "Галерея") },
+                    headlineContent = { Text(stringResource(R.string.ui_choose_from_gallery)) },
+                    leadingContent = { Icon(Icons.Default.Image, contentDescription = stringResource(R.string.ui_gallery)) },
                     modifier = Modifier
                         .clickable {
                             showSourceSheet = false
@@ -346,7 +349,7 @@ private fun GroupChipsRow(state: GalleryScreenState, onAction: (GalleryScreenAct
         item(key = "new") {
             AssistChip(
                 onClick = { onAction(GalleryScreenAction.NewGroup) },
-                label = { Text("Группа") },
+                label = { Text(stringResource(R.string.ui_group)) },
                 leadingIcon = { Icon(Icons.Default.Add, null, Modifier.size(AssistChipDefaults.IconSize)) },
             )
         }
@@ -354,7 +357,7 @@ private fun GroupChipsRow(state: GalleryScreenState, onAction: (GalleryScreenAct
             FilterChip(
                 selected = state.hideAttached,
                 onClick = { onAction(GalleryScreenAction.ToggleHideAttached) },
-                label = { Text("Скрыть уже в активах") },
+                label = { Text(stringResource(R.string.ui_hide_attached_photos)) },
             )
         }
     }
@@ -382,7 +385,7 @@ private fun GroupHeader(name: String, subtitle: String, note: String?, onEdit: (
                     color = MaterialTheme.colorScheme.outline,
                 )
             }
-            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = "Изменить группу") }
+            IconButton(onClick = onEdit) { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.ui_edit_group)) }
         }
     }
 }
@@ -399,18 +402,18 @@ private fun SelectionBar(state: GalleryScreenState, onAction: (GalleryScreenActi
         Column(Modifier.padding(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { onAction(GalleryScreenAction.ClearSelection) }) {
-                    Icon(Icons.Default.Close, contentDescription = "Снять выбор")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ui_clear_selection))
                 }
-                Text("Выбрано: ${state.selectedIds.size}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.ui_selected_photo_count, state.selectedIds.size), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 IconButton(onClick = { onAction(GalleryScreenAction.SelectAllVisible) }) {
-                    Icon(Icons.Default.SelectAll, contentDescription = "Выбрать все")
+                    Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.ui_select_all))
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                SelectionButton(Icons.Default.AddBox, "Актив") { onAction(GalleryScreenAction.CreateAssetFromSelected) }
-                SelectionButton(Icons.Default.FolderOpen, "В группу") { onAction(GalleryScreenAction.OpenMoveSheet) }
-                SelectionButton(Icons.Default.Edit, "Подпись") { onAction(GalleryScreenAction.OpenNoteEditor) }
-                SelectionButton(Icons.Default.Delete, "Удалить") { onAction(GalleryScreenAction.DeleteSelected) }
+                SelectionButton(Icons.Default.AddBox, stringResource(R.string.ui_asset)) { onAction(GalleryScreenAction.CreateAssetFromSelected) }
+                SelectionButton(Icons.Default.FolderOpen, stringResource(R.string.ui_move_to_group)) { onAction(GalleryScreenAction.OpenMoveSheet) }
+                SelectionButton(Icons.Default.Edit, stringResource(R.string.ui_photo_caption)) { onAction(GalleryScreenAction.OpenNoteEditor) }
+                SelectionButton(Icons.Default.Delete, stringResource(R.string.ui_delete)) { onAction(GalleryScreenAction.DeleteSelected) }
             }
         }
     }
@@ -435,14 +438,14 @@ private fun MoveSheet(state: GalleryScreenState, onAction: (GalleryScreenAction)
     ModalBottomSheet(onDismissRequest = { onAction(GalleryScreenAction.CloseMoveSheet) }) {
         Column(Modifier.padding(bottom = 24.dp)) {
             Text(
-                "Перенести ${state.selectedIds.size} снимк. в группу",
+                stringResource(R.string.ui_move_selected_photos, state.selectedIds.size),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             LazyColumn(Modifier.heightIn(max = 420.dp)) {
                 item(key = "new") {
                     ListItem(
-                        headlineContent = { Text("Новая группа…", color = MaterialTheme.colorScheme.primary) },
+                        headlineContent = { Text(stringResource(R.string.ui_new_group), color = MaterialTheme.colorScheme.primary) },
                         leadingContent = { Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.primary) },
                         modifier = Modifier.clickable { onAction(GalleryScreenAction.MoveSelectedToNewGroup) },
                     )
@@ -463,7 +466,7 @@ private fun MoveSheet(state: GalleryScreenState, onAction: (GalleryScreenAction)
                 item(key = "none") {
                     HorizontalDivider()
                     ListItem(
-                        headlineContent = { Text("Убрать из группы") },
+                        headlineContent = { Text(stringResource(R.string.ui_remove_from_group)) },
                         leadingContent = { Icon(Icons.Default.Close, null) },
                         modifier = Modifier.clickable { onAction(GalleryScreenAction.MoveSelectedTo(null)) },
                     )
@@ -477,7 +480,7 @@ private fun MoveSheet(state: GalleryScreenState, onAction: (GalleryScreenAction)
 private fun NoteDialog(editor: NoteEditorState, onAction: (GalleryScreenAction) -> Unit) {
     AlertDialog(
         onDismissRequest = { onAction(GalleryScreenAction.CloseNoteEditor) },
-        title = { Text(if (editor.photoIds.size == 1) "Подпись снимка" else "Подпись ${editor.photoIds.size} снимков") },
+        title = { Text(pluralStringResource(R.plurals.ui_caption_photo_count, editor.photoIds.size, editor.photoIds.size)) },
         text = {
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
@@ -490,11 +493,11 @@ private fun NoteDialog(editor: NoteEditorState, onAction: (GalleryScreenAction) 
         },
         confirmButton = {
             TextButton(onClick = { onAction(GalleryScreenAction.SaveNote) }) {
-                Text(if (editor.text.isBlank()) "Убрать подпись" else "Сохранить")
+                Text(if (editor.text.isBlank()) stringResource(R.string.ui_remove_caption) else stringResource(R.string.ui_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = { onAction(GalleryScreenAction.CloseNoteEditor) }) { Text("Отмена") }
+            TextButton(onClick = { onAction(GalleryScreenAction.CloseNoteEditor) }) { Text(stringResource(R.string.ui_cancel)) }
         },
     )
 }
@@ -512,9 +515,9 @@ private fun GroupEditorSheet(state: GalleryScreenState, editor: GroupEditorState
             when (editor.step) {
                 GroupEditorStep.MAIN -> GroupMainStep(editor, onAction)
                 GroupEditorStep.PLACE -> {
-                    BackRow("К группе") { onAction(GalleryScreenAction.GroupBack) }
+                    BackRow(stringResource(R.string.ui_back_to_group)) { onAction(GalleryScreenAction.GroupBack) }
                     LocationPickerBody(
-                        title = "Место группы",
+                        title = stringResource(R.string.ui_group_location),
                         sheet = editor.placeSheet,
                         allLocations = state.allLocations,
                         recentLocations = state.recentLocations,
@@ -525,7 +528,7 @@ private fun GroupEditorSheet(state: GalleryScreenState, editor: GroupEditorState
                         onCutTo = { onAction(GalleryScreenAction.GroupLocCutTo(it)) },
                         onConfirm = { onAction(GalleryScreenAction.GroupLocConfirm) },
                     )
-                    TextButton(onClick = { onAction(GalleryScreenAction.GroupLocClear) }) { Text("Без места") }
+                    TextButton(onClick = { onAction(GalleryScreenAction.GroupLocClear) }) { Text(stringResource(R.string.ui_no_location)) }
                 }
                 GroupEditorStep.PERSON -> GroupPersonStep(state, editor, onAction)
             }
@@ -549,7 +552,7 @@ private fun BackRow(text: String, onClick: () -> Unit) {
 
 @Composable
 private fun GroupMainStep(editor: GroupEditorState, onAction: (GalleryScreenAction) -> Unit) {
-    Text(if (editor.id == null) "Новая группа" else "Группа", style = MaterialTheme.typography.titleLarge)
+    Text(if (editor.id == null) stringResource(R.string.ui_new_group_title) else stringResource(R.string.ui_group), style = MaterialTheme.typography.titleLarge)
     Text(
         "Место и человек подставятся в активы, созданные из снимков группы",
         style = MaterialTheme.typography.bodySmall,
@@ -560,7 +563,7 @@ private fun GroupMainStep(editor: GroupEditorState, onAction: (GalleryScreenActi
         modifier = Modifier.fillMaxWidth(),
         value = editor.name,
         onValueChange = { onAction(GalleryScreenAction.GroupName(it)) },
-        label = { Text("Название") },
+        label = { Text(stringResource(R.string.ui_name)) },
         placeholder = { Text("Ферма 700, кабинет зав. фермы") },
         singleLine = true,
         isError = editor.error.isNotEmpty(),
@@ -573,7 +576,7 @@ private fun GroupMainStep(editor: GroupEditorState, onAction: (GalleryScreenActi
     )
     Spacer(Modifier.height(8.dp))
     CompactPickerRow(
-        label = "Место",
+        label = stringResource(R.string.ui_location),
         value = editor.placeText,
         icon = Icons.Default.Place,
         pinned = false,
@@ -583,8 +586,8 @@ private fun GroupMainStep(editor: GroupEditorState, onAction: (GalleryScreenActi
     )
     Spacer(Modifier.height(8.dp))
     CompactPickerRow(
-        label = "Человек",
-        value = editor.person?.fullName ?: "Не указан",
+        label = stringResource(R.string.ui_person),
+        value = editor.person?.fullName ?: stringResource(R.string.ui_not_specified),
         icon = Icons.Default.Person,
         pinned = false,
         onClick = { onAction(GalleryScreenAction.GroupOpenPerson) },
@@ -596,7 +599,7 @@ private fun GroupMainStep(editor: GroupEditorState, onAction: (GalleryScreenActi
         modifier = Modifier.fillMaxWidth(),
         value = editor.note,
         onValueChange = { onAction(GalleryScreenAction.GroupNote(it)) },
-        label = { Text("Заметка") },
+        label = { Text(stringResource(R.string.ui_note)) },
         maxLines = 3,
         shape = RoundedCornerShape(16.dp),
     )
@@ -606,21 +609,21 @@ private fun GroupMainStep(editor: GroupEditorState, onAction: (GalleryScreenActi
             when {
                 editor.id == null && editor.moveSelected -> "Создать и перенести снимки"
                 editor.id == null -> "Создать и снимать в неё"
-                else -> "Сохранить"
+                else -> stringResource(R.string.ui_save)
             }
         )
     }
     if (editor.id != null) {
         TextButton(modifier = Modifier.fillMaxWidth(), onClick = { onAction(GalleryScreenAction.DeleteGroup) }) {
-            Text("Удалить группу (снимки останутся)", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.ui_delete_group_keep_photos), color = MaterialTheme.colorScheme.error)
         }
     }
 }
 
 @Composable
 private fun GroupPersonStep(state: GalleryScreenState, editor: GroupEditorState, onAction: (GalleryScreenAction) -> Unit) {
-    BackRow("К группе") { onAction(GalleryScreenAction.GroupBack) }
-    Text("Человек группы", style = MaterialTheme.typography.titleLarge)
+    BackRow(stringResource(R.string.ui_back_to_group)) { onAction(GalleryScreenAction.GroupBack) }
+    Text(stringResource(R.string.ui_group_person), style = MaterialTheme.typography.titleLarge)
     Text(
         "Если у человека признак МОЛ, он станет МОЛ активов из этой группы",
         style = MaterialTheme.typography.bodySmall,
@@ -631,7 +634,7 @@ private fun GroupPersonStep(state: GalleryScreenState, editor: GroupEditorState,
         modifier = Modifier.fillMaxWidth(),
         value = editor.personQuery,
         onValueChange = { onAction(GalleryScreenAction.GroupPersonQuery(it)) },
-        placeholder = { Text("Поиск по ФИО") },
+        placeholder = { Text(stringResource(R.string.ui_search_name)) },
         singleLine = true,
         shape = RoundedCornerShape(16.dp),
     )
@@ -640,7 +643,7 @@ private fun GroupPersonStep(state: GalleryScreenState, editor: GroupEditorState,
     LazyColumn(Modifier.heightIn(max = 380.dp)) {
         item(key = "none") {
             ListItem(
-                headlineContent = { Text("Без человека") },
+                headlineContent = { Text(stringResource(R.string.ui_no_person)) },
                 modifier = Modifier.clickable { onAction(GalleryScreenAction.GroupPersonPick(null)) },
             )
             HorizontalDivider()

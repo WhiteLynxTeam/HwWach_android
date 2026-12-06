@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.assetdetail
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ed.maevski.hwwach.domain.models.Asset
-import ed.maevski.hwwach.domain.models.AssetLabels
+import ed.maevski.hwwach.ui.common.AssetLabels
 import ed.maevski.hwwach.domain.models.AssetServerInfo
 import ed.maevski.hwwach.ui.components.ImageGallery
 
@@ -44,10 +46,10 @@ fun AssetDetailScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(text = "Инвентарная карточка") },
+                title = { Text(text = stringResource(R.string.ui_asset_details)) },
                 navigationIcon = {
                     IconButton(onClick = { onAction(AssetDetailScreenAction.OnBackPressed) }) {
-                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Назад")
+                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                     }
                 },
                 actions = {
@@ -55,10 +57,10 @@ fun AssetDetailScreen(
                         enabled = state.asset != null,
                         onClick = { onAction(AssetDetailScreenAction.EditClicked) },
                     ) {
-                        Icon(imageVector = Icons.Default.Edit, contentDescription = "Редактировать")
+                        Icon(imageVector = Icons.Default.Edit, contentDescription = stringResource(R.string.ui_edit))
                     }
                     IconButton(onClick = { onAction(AssetDetailScreenAction.DeleteClicked) }) {
-                        Icon(imageVector = Icons.Default.Delete, contentDescription = "Удалить")
+                        Icon(imageVector = Icons.Default.Delete, contentDescription = stringResource(R.string.ui_delete))
                     }
                 }
             )
@@ -73,7 +75,7 @@ fun AssetDetailScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             } else if (state.asset == null) {
                 Text(
-                    text = "Актив не найден",
+                    text = stringResource(R.string.ui_asset_not_found),
                     modifier = Modifier.align(Alignment.Center),
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -93,7 +95,7 @@ fun AssetDetailScreen(
                     Spacer(modifier = Modifier.height(24.dp))
                     
                     Text(
-                        text = "Фотографии",
+                        text = stringResource(R.string.ui_photos),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -101,7 +103,7 @@ fun AssetDetailScreen(
                     if (state.photos.isEmpty()) {
                         Text(
                             text = state.photoListMessage?.takeIf { state.asset?.serverUuid != null }
-                                ?: "Нет прикрепленных фотографий",
+                                ?: stringResource(R.string.ui_no_attached_photos),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -131,38 +133,38 @@ private fun AssetInfoCard(asset: Asset, serverInfo: AssetServerInfo?, modifier: 
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            DetailRow(label = "Наименование", value = asset.name)
-            DetailRow(label = "Категория", value = asset.category ?: "Не указана")
-            DetailRow(label = "Инв. номер", value = asset.inventoryNum ?: "Не указан")
+            DetailRow(label = stringResource(R.string.ui_asset_name), value = asset.name)
+            DetailRow(label = stringResource(R.string.ui_category), value = asset.category ?: stringResource(R.string.ui_not_specified_f))
+            DetailRow(label = stringResource(R.string.ui_asset_tag), value = asset.inventoryNum ?: stringResource(R.string.ui_not_specified))
             DetailRow(
-                label = "Место",
+                label = stringResource(R.string.ui_location),
                 value = when (asset.locationKind) {
                     ed.maevski.hwwach.domain.models.AssetLocationKind.PLACE ->
-                        asset.locationPath?.replace(" / ", " › ") ?: "Не указано"
+                        asset.locationPath?.replace(" / ", " › ") ?: stringResource(R.string.ui_not_specified_n)
                     else -> asset.locationKind.title
                 }
             )
             if (asset.status == ed.maevski.hwwach.domain.models.UploadStatusEnum.FAILED) {
-                DetailRow(label = "Не отправлен", value = asset.errorMessage ?: "Ошибка отправки — исправьте и сохраните")
+                DetailRow(label = stringResource(R.string.ui_not_uploaded), value = asset.errorMessage ?: stringResource(R.string.ui_upload_failure_hint))
             } else if (asset.serverUuid == null) {
-                DetailRow(label = "Отправка", value = "Ждёт сети, уйдёт в фоне")
+                DetailRow(label = stringResource(R.string.ui_uploading), value = stringResource(R.string.ui_waiting_network))
             }
-            DetailRow(label = "Описание", value = asset.description ?: "Нет описания")
+            DetailRow(label = stringResource(R.string.ui_description), value = asset.description ?: stringResource(R.string.ui_no_description))
             val statusDisplay = when (asset.assetStatus) {
-                ed.maevski.hwwach.domain.models.AssetStatusEnum.ACTIVE -> "В эксплуатации"
-                ed.maevski.hwwach.domain.models.AssetStatusEnum.INACTIVE -> "Не используется"
-                ed.maevski.hwwach.domain.models.AssetStatusEnum.MAINTENANCE -> "На обслуживании"
-                ed.maevski.hwwach.domain.models.AssetStatusEnum.REPAIR -> "В ремонте"
-                ed.maevski.hwwach.domain.models.AssetStatusEnum.DECOMMISSIONED -> "Списан"
-                ed.maevski.hwwach.domain.models.AssetStatusEnum.LOST -> "Утерян"
-                null -> "Не указан"
+                ed.maevski.hwwach.domain.models.AssetStatusEnum.ACTIVE -> stringResource(R.string.ui_active_asset)
+                ed.maevski.hwwach.domain.models.AssetStatusEnum.INACTIVE -> stringResource(R.string.ui_inactive_asset)
+                ed.maevski.hwwach.domain.models.AssetStatusEnum.MAINTENANCE -> stringResource(R.string.ui_maintenance_asset)
+                ed.maevski.hwwach.domain.models.AssetStatusEnum.REPAIR -> stringResource(R.string.ui_repair_asset)
+                ed.maevski.hwwach.domain.models.AssetStatusEnum.DECOMMISSIONED -> stringResource(R.string.ui_decommissioned_asset)
+                ed.maevski.hwwach.domain.models.AssetStatusEnum.LOST -> stringResource(R.string.ui_lost_asset)
+                null -> stringResource(R.string.ui_not_specified)
             }
             // с сервера — свежий учётный статус и техническое состояние; офлайн — локальный статус
-            DetailRow(label = "Статус", value = serverInfo?.let { AssetLabels.accounting(it.accountingStatus) } ?: statusDisplay)
+            DetailRow(label = stringResource(R.string.ui_status), value = serverInfo?.let { AssetLabels.accounting(it.accountingStatus) } ?: statusDisplay)
             serverInfo?.let {
-                DetailRow(label = "Состояние", value = AssetLabels.condition(it.condition))
+                DetailRow(label = stringResource(R.string.ui_condition), value = AssetLabels.condition(it.condition))
                 if (it.inRepairOverdue) {
-                    DetailRow(label = "Ремонт", value = "Просрочен возврат из ремонта")
+                    DetailRow(label = stringResource(R.string.ui_repair), value = stringResource(R.string.ui_repair_overdue))
                 }
             }
         }

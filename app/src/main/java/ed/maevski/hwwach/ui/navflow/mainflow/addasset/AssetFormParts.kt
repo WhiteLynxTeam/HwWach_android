@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.addasset
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -125,7 +127,7 @@ fun CompactPickerRow(
 @Composable
 fun LocationRow(state: AddAssetScreenState, onAction: (AddAssetScreenAction) -> Unit) {
     CompactPickerRow(
-        label = if (state.locationPinned) "Место · закреплено" else "Место",
+        label = if (state.locationPinned) "Место · закреплено" else stringResource(R.string.ui_location),
         value = state.locationText,
         icon = Icons.Default.Place,
         pinned = state.locationPinned,
@@ -168,14 +170,14 @@ fun UploadQueueCard(state: AddAssetScreenState, onAction: (AddAssetScreenAction)
                 }
                 Spacer(Modifier.width(8.dp))
                 val parts = buildList {
-                    if (state.savedInSession > 0) add("Сохранено: ${state.savedInSession}")
-                    if (q.queued > 0) add("отправляется: ${q.queued}")
-                    if (q.failed.isNotEmpty()) add("не ушло: ${q.failed.size}")
-                    if (q.queued == 0 && q.failed.isEmpty()) add("всё отправлено")
+                    if (state.savedInSession > 0) add(stringResource(R.string.ui_saved_count, state.savedInSession))
+                    if (q.queued > 0) add(stringResource(R.string.ui_upload_count, q.queued))
+                    if (q.failed.isNotEmpty()) add(stringResource(R.string.ui_failed_count, q.failed.size))
+                    if (q.queued == 0 && q.failed.isEmpty()) add(stringResource(R.string.ui_all_uploaded))
                 }
                 Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 if (q.failed.isNotEmpty()) {
-                    TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) "Скрыть" else "Что не так") }
+                    TextButton(onClick = { expanded = !expanded }) { Text(if (expanded) stringResource(R.string.ui_hide) else stringResource(R.string.ui_show_upload_errors)) }
                 }
             }
             if (expanded && q.failed.isNotEmpty()) {
@@ -191,13 +193,13 @@ fun UploadQueueCard(state: AddAssetScreenState, onAction: (AddAssetScreenAction)
                             Text(f.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(f.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
-                        Icon(Icons.Default.ChevronRight, contentDescription = "Исправить")
+                        Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.ui_fix))
                     }
                 }
                 TextButton(onClick = { onAction(AddAssetScreenAction.RetryFailed) }) {
                     Icon(Icons.Default.CloudUpload, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Отправить снова")
+                    Text(stringResource(R.string.ui_retry_upload))
                 }
             }
         }
@@ -216,7 +218,7 @@ fun LocationSheet(state: AddAssetScreenState, onAction: (AddAssetScreenAction) -
     ) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
             LocationPickerBody(
-                title = "Где находится",
+                title = stringResource(R.string.ui_storage_location),
                 sheet = sheet,
                 allLocations = state.allLocations,
                 recentLocations = state.recentLocations,
@@ -258,9 +260,9 @@ fun LocationPickerBody(
                         label = {
                             Text(
                                 when (kind) {
-                                    AssetLocationKind.PLACE -> "Место"
+                                    AssetLocationKind.PLACE -> stringResource(R.string.ui_location)
                                     AssetLocationKind.PORTABLE -> "Носимое"
-                                    else -> "Без места"
+                                    else -> stringResource(R.string.ui_no_location)
                                 }
                             )
                         },
@@ -327,7 +329,7 @@ private fun PlacePicker(
                 Text(loc.name + if (!loc.synced) "  · новое" else "", style = MaterialTheme.typography.bodyLarge)
             }
             IconButton(onClick = { onCutTo(index) }) {
-                Icon(Icons.Default.Close, contentDescription = "Убрать уровень")
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ui_remove_level))
             }
         }
     }
@@ -337,7 +339,7 @@ private fun PlacePicker(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.History, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.width(4.dp))
-            Text("Недавние", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
+            Text(stringResource(R.string.ui_recent), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.outline)
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(recentLocations, key = { it.id }) { loc ->
@@ -355,7 +357,7 @@ private fun PlacePicker(
         value = sheet.query,
         onValueChange = onQuery,
         label = { Text(LocationKind.forDepth(sheet.chain.size).title + if (sheet.chain.isEmpty()) "" else " (необязательно)") },
-        placeholder = { Text("Найти или добавить") },
+        placeholder = { Text(stringResource(R.string.ui_find_or_add)) },
         singleLine = true,
         shape = RoundedCornerShape(16.dp),
     )
@@ -408,27 +410,27 @@ fun MolSheet(state: AddAssetScreenState, onAction: (AddAssetScreenAction) -> Uni
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-            Text("МОЛ нового актива", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.ui_assignee_of_new_asset), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = state.molQuery,
                 onValueChange = { onAction(AddAssetScreenAction.MolQuery(it)) },
-                placeholder = { Text("Поиск по ФИО") },
+                placeholder = { Text(stringResource(R.string.ui_search_name)) },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
             )
             LazyColumn(Modifier.heightIn(max = 360.dp)) {
                 item(key = "default") {
                     ListItem(
-                        headlineContent = { Text("По умолчанию") },
+                        headlineContent = { Text(stringResource(R.string.ui_default_choice)) },
                         supportingContent = { Text("Вы, если у вас признак МОЛ; иначе — без МОЛ") },
                         modifier = Modifier.clickable { onAction(AddAssetScreenAction.MolPick(MolMode.DEFAULT)) },
                     )
                 }
                 item(key = "none") {
                     ListItem(
-                        headlineContent = { Text("Без МОЛ") },
+                        headlineContent = { Text(stringResource(R.string.ui_unassigned)) },
                         supportingContent = { Text("Закрепить позже в карточке или при проверке") },
                         modifier = Modifier.clickable { onAction(AddAssetScreenAction.MolPick(MolMode.NONE)) },
                     )
@@ -471,7 +473,7 @@ fun AppPhotosSheet(state: AddAssetScreenState, onAction: (AddAssetScreenAction) 
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
-            Text("Снимки приложения", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.ui_app_gallery), style = MaterialTheme.typography.titleLarge)
             Text(
                 "Сделанные во вкладке «Галерея» и ещё не прикреплённые к активу",
                 style = MaterialTheme.typography.bodySmall,
@@ -484,7 +486,7 @@ fun AppPhotosSheet(state: AddAssetScreenState, onAction: (AddAssetScreenAction) 
                         FilterChip(
                             selected = state.appPhotoGroupFilter == null,
                             onClick = { onAction(AddAssetScreenAction.AppPhotosGroupFilter(null)) },
-                            label = { Text("Все") },
+                            label = { Text(stringResource(R.string.ui_all)) },
                         )
                     }
                     items(state.appPhotoGroups, key = { it.id }) { g ->
@@ -499,7 +501,7 @@ fun AppPhotosSheet(state: AddAssetScreenState, onAction: (AddAssetScreenAction) 
             val shown = state.appPhotoGroupFilter?.let { gid -> state.appPhotos.filter { it.groupId == gid } } ?: state.appPhotos
             Spacer(Modifier.height(8.dp))
             if (shown.isEmpty()) {
-                Text("Свободных снимков нет", modifier = Modifier.padding(vertical = 24.dp))
+                Text(stringResource(R.string.ui_no_unused_photos), modifier = Modifier.padding(vertical = 24.dp))
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(3),
@@ -543,7 +545,7 @@ fun AppPhotosSheet(state: AddAssetScreenState, onAction: (AddAssetScreenAction) 
                             if (selected) {
                                 Icon(
                                     Icons.Default.CheckCircle,
-                                    contentDescription = "Выбрано",
+                                    contentDescription = stringResource(R.string.ui_selected),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)

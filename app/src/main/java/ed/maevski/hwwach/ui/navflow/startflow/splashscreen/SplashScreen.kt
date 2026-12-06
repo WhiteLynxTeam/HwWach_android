@@ -1,5 +1,6 @@
 package ed.maevski.hwwach.ui.navflow.startflow.splashscreen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -59,7 +60,7 @@ fun SplashScreen(
         ) {
             // Slogan
             Text(
-                text = "ИНВЕНТАРИЗАЦИЯ • УЧЕТ • КОНТРОЛЬ",
+                text = stringResource(R.string.ui_inventory_tagline),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = Gray800,
@@ -85,7 +86,7 @@ fun SplashScreen(
                         dotCount = (dotCount + 1) % 4
                     }
                 }
-                val loadingText = if (state.isWakingServer) "будим сервер, это до минуты" else "загрузка данных"
+                val loadingText = if (state.isWakingServer) stringResource(R.string.ui_waking_server) else stringResource(R.string.ui_loading_data)
 
                 Text(
                     text = loadingText + ".".repeat(dotCount),
@@ -118,7 +119,7 @@ fun SplashScreen(
                     )
                 ) {
                     Text(
-                        text = "Повторить",
+                        text = stringResource(R.string.ui_retry),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(horizontal = 24.dp)

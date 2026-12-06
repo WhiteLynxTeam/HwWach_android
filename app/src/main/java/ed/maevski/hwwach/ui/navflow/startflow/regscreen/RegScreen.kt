@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.startflow.regscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,8 +44,8 @@ fun RegScreen(
 ) {
     StartFormLayout(
         modifier = modifier,
-        title = "Регистрация",
-        subtitle = "Введите Ваши данные",
+        title = stringResource(R.string.ui_registration),
+        subtitle = stringResource(R.string.ui_enter_details),
         onBack = { onAction(RegScreenAction.OnBackClicked) }
     ) {
         RegOrganizationBlock(state = state, onAction = onAction)
@@ -52,7 +54,7 @@ fun RegScreen(
 
         LoginTextField(
             value = state.lastName,
-            placeholderText = "Фамилия",
+            placeholderText = stringResource(R.string.ui_last_name),
             onValueChange = { onAction(RegScreenAction.InputLastName(it)) }
         )
 
@@ -60,7 +62,7 @@ fun RegScreen(
 
         LoginTextField(
             value = state.firstName,
-            placeholderText = "Имя",
+            placeholderText = stringResource(R.string.ui_first_name),
             onValueChange = { onAction(RegScreenAction.InputFirstName(it)) }
         )
 
@@ -68,7 +70,7 @@ fun RegScreen(
 
         LoginTextField(
             value = state.middleName,
-            placeholderText = "Отчество (необязательно)",
+            placeholderText = stringResource(R.string.ui_middle_name_optional),
             onValueChange = { onAction(RegScreenAction.InputMiddleName(it)) }
         )
 
@@ -76,7 +78,7 @@ fun RegScreen(
 
         LoginTextField(
             value = state.phone,
-            placeholderText = "Телефон (необязательно)",
+            placeholderText = stringResource(R.string.ui_phone_optional),
             onValueChange = { onAction(RegScreenAction.InputPhone(it)) },
             //[flag.yellow  - посмотреть поле key, разобраться с типами]
 //            keyboardType = KeyboardType.Phone
@@ -86,7 +88,7 @@ fun RegScreen(
 
         LoginTextField(
             value = state.position,
-            placeholderText = "Должность (необязательно)",
+            placeholderText = stringResource(R.string.ui_job_title_optional),
             onValueChange = { onAction(RegScreenAction.InputPosition(it)) },
         )
 
@@ -94,7 +96,7 @@ fun RegScreen(
 
         LoginTextField(
             value = state.login,
-            placeholderText = "Логин",
+            placeholderText = stringResource(R.string.ui_username),
             type = TextFieldType.LOGIN,
             onValueChange = { onAction(RegScreenAction.InputLogin(it.replace(" ", ""))) },
         )
@@ -103,7 +105,7 @@ fun RegScreen(
 
         LoginTextField(
             value = state.password,
-            placeholderText = "Пароль",
+            placeholderText = stringResource(R.string.ui_password),
             type = TextFieldType.PASSWORD,
             onValueChange = { onAction(RegScreenAction.InputPassword(it)) }
         )
@@ -125,11 +127,13 @@ fun RegScreen(
                     uncheckedColor = Gray700
                 )
             )
+            val consentPrefix = stringResource(R.string.ui_privacy_consent)
+            val policyLabel = stringResource(R.string.ui_privacy_policy)
             val annotatedString = buildAnnotatedString {
-                append("Я согласен с ")
+                append(consentPrefix)
                 pushStringAnnotation(tag = "policy", annotation = "policy")
                 withStyle(style = SpanStyle(color = Blue800, textDecoration = TextDecoration.Underline)) {
-                    append("Политикой конфиденциальности")
+                    append(policyLabel)
                 }
                 pop()
             }
@@ -153,7 +157,7 @@ fun RegScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         FormPrimaryButton(
-            text = "Регистрация",
+            text = stringResource(R.string.ui_registration),
             isLoading = state.isLoading,
             enabled = state.isPrivacyPolicyAccepted,
             onClick = { onAction(RegScreenAction.OnRegClicked) }
@@ -167,7 +171,7 @@ fun RegScreen(
         TextButton(onClick = { onAction(RegScreenAction.OnAuthClicked) })
         {
             Text(
-                text = "Авторизация",
+                text = stringResource(R.string.ui_auth_title),
                 fontSize = 14.sp,
                 color = Color(0xFF3D5AFE)
             )

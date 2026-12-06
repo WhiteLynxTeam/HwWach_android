@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.addasset
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -106,10 +108,10 @@ fun AddAssetScreen(
         modifier = modifier.fillMaxSize().imePadding(),
         topBar = {
             TopAppBar(
-                title = { Text(text = if (state.isEdit) "Правка актива" else "Добавить актив") },
+                title = { Text(text = if (state.isEdit) stringResource(R.string.ui_edit_asset) else stringResource(R.string.ui_add_asset)) },
                 navigationIcon = {
                     IconButton(onClick = { onAction(AddAssetScreenAction.NavigateBack) }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                     }
                 }
             )
@@ -152,7 +154,7 @@ fun AddAssetScreen(
                         AddFormTextField(
                             value = state.name,
                             onValueChange = { onAction(AddAssetScreenAction.InputName(it)) },
-                            label = "Название"
+                            label = stringResource(R.string.ui_name)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         CategoryAutocompleteField(state = state, onAction = onAction)
@@ -174,13 +176,13 @@ fun AddAssetScreen(
                         AddFormTextField(
                             value = state.inventoryNumber,
                             onValueChange = { onAction(AddAssetScreenAction.InputInventoryNumber(it)) },
-                            label = "Инвентарный номер (необязательно)"
+                            label = stringResource(R.string.ui_inventory_number_optional)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         AddFormTextField(
                             value = state.comment,
                             onValueChange = { onAction(AddAssetScreenAction.InputComment(it)) },
-                            label = "Комментарий"
+                            label = stringResource(R.string.ui_comment)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                     }
@@ -199,12 +201,12 @@ fun AddAssetScreen(
 
                 item {
                     if (state.isEdit) {
-                        PrimaryButton(text = "Сохранить", enabled = state.editLoaded && !state.isLoading) {
+                        PrimaryButton(text = stringResource(R.string.ui_save), enabled = state.editLoaded && !state.isLoading) {
                             onAction(AddAssetScreenAction.Submit(next = false))
                         }
                     } else {
                         // на инвентаризации основной сценарий — серия: сохранить и сразу следующий
-                        PrimaryButton(text = "Сохранить и следующий", enabled = !state.isLoading) {
+                        PrimaryButton(text = stringResource(R.string.ui_save_and_next), enabled = !state.isLoading) {
                             onAction(AddAssetScreenAction.Submit(next = true))
                         }
                         Spacer(Modifier.height(8.dp))
@@ -215,7 +217,7 @@ fun AddAssetScreen(
                             enabled = !state.isLoading,
                             shape = RoundedCornerShape(16.dp),
                             onClick = { onAction(AddAssetScreenAction.Submit(next = false)) },
-                        ) { Text("Сохранить и выйти") }
+                        ) { Text(stringResource(R.string.ui_save_and_exit)) }
                     }
                     Spacer(Modifier.height(24.dp))
                 }
@@ -251,12 +253,12 @@ fun AddAssetScreen(
                     .padding(bottom = 32.dp)
             ) {
                 Text(
-                    text = "Добавить фото",
+                    text = stringResource(R.string.ui_add_photo),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(16.dp)
                 )
                 ListItem(
-                    headlineContent = { Text("Сделать снимок") },
+                    headlineContent = { Text(stringResource(R.string.ui_take_photo)) },
                     leadingContent = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
                     modifier = Modifier
                         .clickable {
@@ -266,8 +268,8 @@ fun AddAssetScreen(
                         .padding(horizontal = 12.dp)
                 )
                 ListItem(
-                    headlineContent = { Text("Снимки приложения") },
-                    supportingContent = { Text("Сделанные во вкладке «Галерея»") },
+                    headlineContent = { Text(stringResource(R.string.ui_app_gallery)) },
+                    supportingContent = { Text(stringResource(R.string.ui_gallery_photos_hint)) },
                     leadingContent = { Icon(Icons.Default.Collections, contentDescription = null) },
                     modifier = Modifier
                         .clickable {
@@ -277,7 +279,7 @@ fun AddAssetScreen(
                         .padding(horizontal = 12.dp)
                 )
                 ListItem(
-                    headlineContent = { Text("Галерея телефона") },
+                    headlineContent = { Text(stringResource(R.string.ui_phone_gallery)) },
                     leadingContent = { Icon(Icons.Default.Image, contentDescription = null) },
                     modifier = Modifier
                         .clickable {
@@ -397,7 +399,7 @@ fun CategoryAutocompleteField(
                     onAction(AddAssetScreenAction.InputCategoryText(it))
                 },
                 label = {
-                    Text(text = "Категория")
+                    Text(text = stringResource(R.string.ui_category))
                 },
                 shape = RoundedCornerShape(16.dp),
                 trailingIcon = {
@@ -418,7 +420,7 @@ fun CategoryAutocompleteField(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Clear,
-                                    contentDescription = "Очистить",
+                                    contentDescription = stringResource(R.string.ui_clear),
                                     tint = MaterialTheme.colorScheme.outline
                                 )
                             }
@@ -510,7 +512,7 @@ fun CategoryAutocompleteField(
         // Подсказка, если введено 1 или 2 символа
         if (trimmedText.length in 1..2) {
             Text(
-                text = "Введите от 3 символов для поиска",
+                text = stringResource(R.string.ui_search_minimum),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)

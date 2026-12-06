@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.employees
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,18 +27,18 @@ internal fun EmployeeEditor(
     var details by remember(employee) { mutableStateOf(employee?.details ?: EmployeeDetails()) }
     val valid = details.lastName.trim().length >= 2 && details.firstName.trim().length >= 2
     EmployeeDialog(
-        title = if (employee == null) "Новый сотрудник" else "Данные сотрудника",
-        confirmText = "Сохранить",
+        title = if (employee == null) stringResource(R.string.ui_new_employee) else stringResource(R.string.ui_employee_details),
+        confirmText = stringResource(R.string.ui_save),
         state = state,
         valid = valid,
         onClose = onClose,
         onConfirm = { onSave(details) },
     ) {
-        EmployeeField("Фамилия", details.lastName, 50, !state.saving) { details = details.copy(lastName = it) }
-        EmployeeField("Имя", details.firstName, 50, !state.saving) { details = details.copy(firstName = it) }
-        EmployeeField("Отчество", details.middleName, 50, !state.saving) { details = details.copy(middleName = it) }
-        EmployeeField("Должность", details.position, 100, !state.saving) { details = details.copy(position = it) }
-        EmployeeField("Телефон", details.phone, 16, !state.saving, KeyboardType.Phone) { details = details.copy(phone = it) }
+        EmployeeField(stringResource(R.string.ui_last_name), details.lastName, 50, !state.saving) { details = details.copy(lastName = it) }
+        EmployeeField(stringResource(R.string.ui_first_name), details.firstName, 50, !state.saving) { details = details.copy(firstName = it) }
+        EmployeeField(stringResource(R.string.ui_middle_name), details.middleName, 50, !state.saving) { details = details.copy(middleName = it) }
+        EmployeeField(stringResource(R.string.ui_job_title), details.position, 100, !state.saving) { details = details.copy(position = it) }
+        EmployeeField(stringResource(R.string.ui_phone), details.phone, 16, !state.saving, KeyboardType.Phone) { details = details.copy(phone = it) }
     }
 }
 
@@ -50,19 +52,19 @@ internal fun EmployeeAccessDialog(
     var login by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     EmployeeDialog(
-        title = "Выдать доступ",
-        confirmText = "Выдать доступ",
+        title = stringResource(R.string.ui_grant_access),
+        confirmText = stringResource(R.string.ui_grant_access),
         state = state,
         valid = login.trim().length >= 3 && password.isNotBlank() && password.encodeToByteArray().size <= 72,
         onClose = onClose,
         onConfirm = { onGrant(login, password) },
     ) {
         Text(employee.fullName)
-        EmployeeField("Логин", login, 255, !state.saving) { login = it }
+        EmployeeField(stringResource(R.string.ui_username), login, 255, !state.saving) { login = it }
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Временный пароль") },
+            label = { Text(stringResource(R.string.ui_temp_password)) },
             enabled = !state.saving,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -101,7 +103,7 @@ private fun EmployeeDialog(
             TextButton(enabled = valid && !state.saving, onClick = onConfirm) { Text(confirmText) }
         },
         dismissButton = {
-            TextButton(enabled = !state.saving, onClick = onClose) { Text("Отмена") }
+            TextButton(enabled = !state.saving, onClick = onClose) { Text(stringResource(R.string.ui_cancel)) }
         },
     )
 }

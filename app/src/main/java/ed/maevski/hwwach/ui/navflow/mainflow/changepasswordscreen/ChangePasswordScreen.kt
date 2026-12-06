@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.changepasswordscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -53,12 +55,12 @@ fun ChangePasswordScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             TopAppBar(
-                title = { Text(text = "Смена пароля") },
+                title = { Text(text = stringResource(R.string.ui_change_password_title)) },
                 navigationIcon = {
                     IconButton(
                         onClick = { onAction(ChangePasswordAction.OnBackPressed) }
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                     }
                 }
             )
@@ -74,7 +76,7 @@ fun ChangePasswordScreen(
                 
                 LoginTextField(
                     value = state.oldPassword,
-                    placeholderText = "Текущий пароль",
+                    placeholderText = stringResource(R.string.ui_current_password),
                     onValueChange = { onAction(ChangePasswordAction.InputOldPassword(it)) },
                     type = TextFieldType.PASSWORD
                 )
@@ -82,7 +84,7 @@ fun ChangePasswordScreen(
 
                 LoginTextField(
                     value = state.newPassword,
-                    placeholderText = "Новый пароль",
+                    placeholderText = stringResource(R.string.ui_new_password),
                     onValueChange = { onAction(ChangePasswordAction.InputNewPassword(it)) },
                     type = TextFieldType.PASSWORD
                 )
@@ -117,7 +119,7 @@ fun ChangePasswordScreen(
                             Spacer(modifier = Modifier.size(8.dp))
                         }
                         Text(
-                            text = "Сменить пароль",
+                            text = stringResource(R.string.ui_change_password),
                             fontSize = 16.sp
                         )
                     }

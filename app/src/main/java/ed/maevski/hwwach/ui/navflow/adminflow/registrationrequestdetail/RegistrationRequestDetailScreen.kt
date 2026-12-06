@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.adminflow.registrationrequestdetail
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -74,7 +76,7 @@ fun RegistrationRequestDetailScreen(
             title = { Text(text = "Заявка на регистрацию") },
             navigationIcon = {
                 IconButton(onClick = { onAction(RegistrationRequestDetailAction.OnBackPressed) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                 }
             }
         )
@@ -101,7 +103,7 @@ fun RegistrationRequestDetailScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = { onAction(RegistrationRequestDetailAction.OnRetry) }) {
-                        Text(text = "Повторить")
+                        Text(text = stringResource(R.string.ui_retry))
                     }
                 }
             }
@@ -150,11 +152,11 @@ private fun RegistrationRequestDetailContent(
             Column(modifier = Modifier.padding(16.dp)) {
                 DetailRow(Icons.Default.Person, "ФИО", request.fullName.ifBlank { "—" })
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                DetailRow(Icons.Default.AccountCircle, "Логин", request.login)
+                DetailRow(Icons.Default.AccountCircle, stringResource(R.string.ui_username), request.login)
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                DetailRow(Icons.Default.Work, "Должность", request.position?.takeIf { it.isNotBlank() } ?: "Не указана")
+                DetailRow(Icons.Default.Work, stringResource(R.string.ui_job_title), request.position?.takeIf { it.isNotBlank() } ?: stringResource(R.string.ui_not_specified_f))
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                DetailRow(Icons.Default.Phone, "Телефон", request.phone?.takeIf { it.isNotBlank() } ?: "Не указан")
+                DetailRow(Icons.Default.Phone, stringResource(R.string.ui_phone), request.phone?.takeIf { it.isNotBlank() } ?: stringResource(R.string.ui_not_specified))
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 DetailRow(Icons.Default.DateRange, "Дата подачи", formatDateTime(request.createdAt))
             }
@@ -256,7 +258,7 @@ private fun ApproveDialog(
                 onClick = { onAction(RegistrationRequestDetailAction.OnDialogDismissed) },
                 enabled = !isProcessing
             ) {
-                Text(text = "Отмена")
+                Text(text = stringResource(R.string.ui_cancel))
             }
         }
     )
@@ -299,7 +301,7 @@ private fun RejectDialog(
                 onClick = { onAction(RegistrationRequestDetailAction.OnDialogDismissed) },
                 enabled = !isProcessing
             ) {
-                Text(text = "Отмена")
+                Text(text = stringResource(R.string.ui_cancel))
             }
         }
     )

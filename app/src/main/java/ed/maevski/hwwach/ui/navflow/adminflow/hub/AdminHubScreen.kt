@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.adminflow.hub
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -63,10 +65,10 @@ fun AdminHubScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
     ) {
         TopAppBar(
-            title = { Text(text = "Администрирование") },
+            title = { Text(text = stringResource(R.string.ui_administration)) },
             navigationIcon = {
                 IconButton(onClick = { onAction(AdminHubAction.OnBackPressed) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                 }
             }
         )
@@ -74,14 +76,14 @@ fun AdminHubScreen(
         Column(modifier = Modifier.padding(16.dp)) {
             AdminHubItem(
                 icon = Icons.Default.PersonAdd,
-                title = "Заявки на регистрацию",
+                title = stringResource(R.string.ui_registration_requests),
                 badgeCount = state.pendingRegistrationsCount,
                 onClick = { onAction(AdminHubAction.OnRegistrationRequestsClicked) }
             )
             Spacer(modifier = Modifier.height(8.dp))
             AdminHubItem(
                 icon = Icons.Default.LockReset,
-                title = "Сброс пароля",
+                title = stringResource(R.string.ui_password_reset),
                 badgeCount = state.pendingPasswordResetsCount,
                 onClick = { onAction(AdminHubAction.OnPasswordResetsClicked) }
             )
@@ -104,19 +106,19 @@ private fun InviteCard(number: String, organizationName: String?) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = "Пригласить сотрудника", style = MaterialTheme.typography.bodyLarge)
+            Text(text = stringResource(R.string.ui_invite_employee), style = MaterialTheme.typography.bodyLarge)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Номер организации",
+                text = stringResource(R.string.ui_organization_number),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(text = OrgNumber.format(number), style = MaterialTheme.typography.headlineSmall)
             Spacer(modifier = Modifier.height(8.dp))
             Row {
-                TextButton(onClick = { OrgInvite.copy(context, number) }) { Text("Копировать") }
-                TextButton(onClick = { OrgInvite.share(context, number, organizationName) }) { Text("Поделиться") }
-                TextButton(onClick = { showQr = true }) { Text("QR-код") }
+                TextButton(onClick = { OrgInvite.copy(context, number) }) { Text(stringResource(R.string.ui_copy)) }
+                TextButton(onClick = { OrgInvite.share(context, number, organizationName) }) { Text(stringResource(R.string.ui_share)) }
+                TextButton(onClick = { showQr = true }) { Text(stringResource(R.string.ui_qr_code)) }
             }
         }
     }
@@ -129,7 +131,7 @@ private fun InviteCard(number: String, organizationName: String?) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(
                         bitmap = qr,
-                        contentDescription = "QR-код ссылки для входа",
+                        contentDescription = stringResource(R.string.ui_org_qr_code),
                         modifier = Modifier.size(240.dp)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -141,7 +143,7 @@ private fun InviteCard(number: String, organizationName: String?) {
                     )
                 }
             },
-            confirmButton = { TextButton(onClick = { showQr = false }) { Text("Готово") } }
+            confirmButton = { TextButton(onClick = { showQr = false }) { Text(stringResource(R.string.ui_done)) } }
         )
     }
 }

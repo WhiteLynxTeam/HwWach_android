@@ -81,28 +81,3 @@ data class Assignment(
     val role: AssetRoleInfo,
     val asset: AssetServerInfo?,
 )
-
-object AssetLabels {
-    fun accounting(code: String?): String = when (code) {
-        "in_use" -> "В эксплуатации"
-        "in_stock" -> "На складе"
-        "repair" -> "В ремонте"
-        "lost" -> "Утерян"
-        "decommissioned" -> "Списан"
-        else -> "Не указан"
-    }
-
-    fun condition(code: String?): String = when (code) {
-        "ok" -> "Исправен"
-        "needs_attention" -> "Требует внимания"
-        "faulty" -> "Неисправен"
-        "unusable" -> "Не подлежит ремонту"
-        else -> "Не указано"
-    }
-
-    fun ack(status: AckStatus): String = when (status) {
-        AckStatus.PENDING -> "без подтверждения"
-        AckStatus.ACCEPTED -> "подтверждено"
-        AckStatus.DISPUTED -> "отказ"
-    }
-}

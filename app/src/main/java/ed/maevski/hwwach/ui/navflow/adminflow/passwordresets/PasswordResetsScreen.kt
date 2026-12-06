@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.adminflow.passwordresets
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import android.content.ClipData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,15 +77,15 @@ fun PasswordResetsScreen(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
     ) {
         TopAppBar(
-            title = { Text(text = "Сброс пароля") },
+            title = { Text(text = stringResource(R.string.ui_password_reset)) },
             navigationIcon = {
                 IconButton(onClick = { onAction(PasswordResetsAction.OnBackPressed) }) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                 }
             },
             actions = {
                 IconButton(onClick = { onAction(PasswordResetsAction.OnRefresh) }) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Обновить")
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.ui_refresh))
                 }
             }
         )
@@ -103,7 +105,7 @@ fun PasswordResetsScreen(
                     CenteredMessage(
                         title = "Не удалось загрузить заявки",
                         hint = state.errorMessage,
-                        buttonText = "Повторить",
+                        buttonText = stringResource(R.string.ui_retry),
                         onButtonClick = { onAction(PasswordResetsAction.OnRefresh) }
                     )
                 }
@@ -215,7 +217,7 @@ private fun ResetDialog(
 ) {
     AlertDialog(
         onDismissRequest = { onAction(PasswordResetsAction.OnDismissDialog) },
-        title = { Text(text = "Сброс пароля") },
+        title = { Text(text = stringResource(R.string.ui_password_reset)) },
         text = {
             Column {
                 Text(text = "${target.fullName.ifBlank { target.login }} (@${target.login})")
@@ -223,7 +225,7 @@ private fun ResetDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { onAction(PasswordResetsAction.InputPassword(it)) },
-                    label = { Text(text = "Временный пароль") },
+                    label = { Text(text = stringResource(R.string.ui_temp_password)) },
                     placeholder = { Text(text = "Пусто — придумает сервер") },
                     singleLine = true,
                     enabled = !isProcessing,
@@ -252,7 +254,7 @@ private fun ResetDialog(
         },
         dismissButton = {
             TextButton(onClick = { onAction(PasswordResetsAction.OnDismissDialog) }, enabled = !isProcessing) {
-                Text(text = "Отмена")
+                Text(text = stringResource(R.string.ui_cancel))
             }
         }
     )
@@ -292,7 +294,7 @@ private fun DoneDialog(done: PasswordResetDone, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(text = "Готово") }
+            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.ui_done)) }
         },
         dismissButton = {
             if (done.tempPassword != null) {
@@ -300,7 +302,7 @@ private fun DoneDialog(done: PasswordResetDone, onDismiss: () -> Unit) {
                     scope.launch {
                         clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("password", done.tempPassword)))
                     }
-                }) { Text(text = "Копировать") }
+                }) { Text(text = stringResource(R.string.ui_copy)) }
             }
         }
     )

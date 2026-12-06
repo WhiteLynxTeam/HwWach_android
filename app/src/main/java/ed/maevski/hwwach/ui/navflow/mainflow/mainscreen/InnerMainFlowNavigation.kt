@@ -189,7 +189,7 @@ class InnerMainFlowNavigation(
             val route: String
             val iconActive: Int
             val iconInactive: Int
-            val label: String
+            val labelRes: Int
         }
 
         // 2. LoadingScreen — это Route, но НЕ BottomMenuDestination
@@ -203,7 +203,7 @@ class InnerMainFlowNavigation(
         ), BottomMenuDestination {
             override val iconActive = R.drawable.ic_gallery_selected
             override val iconInactive = R.drawable.ic_gallery_unselected
-            override val label = "Галерея"
+            override val labelRes = R.string.ui_gallery
         }
 
         data object AssetsScreen : Routes(
@@ -211,7 +211,7 @@ class InnerMainFlowNavigation(
         ), BottomMenuDestination {
             override val iconActive = R.drawable.ic_appliances_selected
             override val iconInactive = R.drawable.ic_appliances_unselected
-            override val label = "Реестр"
+            override val labelRes = R.string.ui_asset_register
         }
 
         data object ProfileScreen : Routes(
@@ -219,7 +219,7 @@ class InnerMainFlowNavigation(
         ), BottomMenuDestination {
             override val iconActive = R.drawable.ic_profile_selected
             override val iconInactive = R.drawable.ic_profile_unselected
-            override val label = "Кабинет"
+            override val labelRes = R.string.ui_profile
         }
 
 

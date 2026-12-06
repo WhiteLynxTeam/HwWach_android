@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.fullimage
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,12 +32,12 @@ fun FullImageScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Просмотр фото") },
+                title = { Text(stringResource(R.string.ui_view_photo)) },
                 navigationIcon = {
                     IconButton(onClick = { onAction(FullImageScreenAction.OnBackPressed) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
+                            contentDescription = stringResource(R.string.ui_back)
                         )
                     }
                 },
@@ -57,7 +59,7 @@ fun FullImageScreen(
             if (state.photo != null) {
                 PriorityZoomableAsyncImage(
                     photo = state.photo,
-                    contentDescription = "Полноразмерное фото",
+                    contentDescription = stringResource(R.string.ui_full_size_photo),
                     modifier = Modifier.fillMaxSize()
                 )
             } else {

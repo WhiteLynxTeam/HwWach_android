@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.startflow.orgregscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
@@ -31,21 +33,21 @@ fun OrgRegScreen(
 
     StartFormLayout(
         modifier = modifier,
-        title = "Регистрация организации",
+        title = stringResource(R.string.ui_org_registration),
         subtitle = when (state.step) {
-            OrgRegStep.EMAIL -> "Шаг 1 из 3: организация и почта"
-            OrgRegStep.CODE -> "Шаг 2 из 3: код из письма"
-            OrgRegStep.DETAILS -> "Шаг 3 из 3: данные организации и администратор"
+            OrgRegStep.EMAIL -> stringResource(R.string.ui_org_registration_step_1)
+            OrgRegStep.CODE -> stringResource(R.string.ui_org_registration_step_2)
+            OrgRegStep.DETAILS -> stringResource(R.string.ui_org_registration_step_3)
         },
         onBack = { onAction(OrgRegAction.OnBackClicked) }
     ) {
         when (state.step) {
             OrgRegStep.EMAIL -> {
-                FormHint("Регистрирующий становится администратором организации. Одна почта — одна организация.")
+                FormHint(stringResource(R.string.ui_org_registrant_admin))
                 FormFieldSpacer()
-                LoginTextField(value = state.name, placeholderText = "Название организации", onValueChange = input(OrgRegField.NAME))
+                LoginTextField(value = state.name, placeholderText = stringResource(R.string.ui_org_name), onValueChange = input(OrgRegField.NAME))
                 FormFieldSpacer()
-                LoginTextField(value = state.email, placeholderText = "Электронная почта", type = TextFieldType.LOGIN, onValueChange = input(OrgRegField.EMAIL))
+                LoginTextField(value = state.email, placeholderText = stringResource(R.string.ui_email), type = TextFieldType.LOGIN, onValueChange = input(OrgRegField.EMAIL))
             }
 
             OrgRegStep.CODE -> {
@@ -53,35 +55,35 @@ fun OrgRegScreen(
                     FormHint(state.infoMessage)
                     FormFieldSpacer()
                 }
-                LoginTextField(value = state.code, placeholderText = "6 цифр", onValueChange = input(OrgRegField.CODE))
+                LoginTextField(value = state.code, placeholderText = stringResource(R.string.ui_six_digits), onValueChange = input(OrgRegField.CODE))
                 TextButton(onClick = { onAction(OrgRegAction.OnResendClicked) }) {
-                    Text(text = "Отправить код ещё раз", color = Blue800, fontSize = 14.sp)
+                    Text(text = stringResource(R.string.ui_resend_code), color = Blue800, fontSize = 14.sp)
                 }
             }
 
             OrgRegStep.DETAILS -> {
                 FormHint("${state.name} · ${state.email}")
                 FormFieldSpacer()
-                LoginTextField(value = state.shortName, placeholderText = "Короткое название (необязательно)", onValueChange = input(OrgRegField.SHORT_NAME))
+                LoginTextField(value = state.shortName, placeholderText = stringResource(R.string.ui_short_name_optional), onValueChange = input(OrgRegField.SHORT_NAME))
                 FormFieldSpacer()
-                LoginTextField(value = state.address, placeholderText = "Адрес (необязательно)", onValueChange = input(OrgRegField.ADDRESS))
+                LoginTextField(value = state.address, placeholderText = stringResource(R.string.ui_address_optional), onValueChange = input(OrgRegField.ADDRESS))
                 FormFieldSpacer()
-                LoginTextField(value = state.directorName, placeholderText = "Директор (необязательно)", onValueChange = input(OrgRegField.DIRECTOR))
+                LoginTextField(value = state.directorName, placeholderText = stringResource(R.string.ui_director_optional), onValueChange = input(OrgRegField.DIRECTOR))
                 FormFieldSpacer()
-                LoginTextField(value = state.ownerName, placeholderText = "Владелец (необязательно)", onValueChange = input(OrgRegField.OWNER))
+                LoginTextField(value = state.ownerName, placeholderText = stringResource(R.string.ui_owner_optional), onValueChange = input(OrgRegField.OWNER))
 
                 Spacer(modifier = Modifier.height(24.dp))
-                FormSectionTitle("Администратор (вы)")
+                FormSectionTitle(stringResource(R.string.ui_org_admin_you))
                 FormFieldSpacer()
-                LoginTextField(value = state.lastName, placeholderText = "Фамилия", onValueChange = input(OrgRegField.LAST_NAME))
+                LoginTextField(value = state.lastName, placeholderText = stringResource(R.string.ui_last_name), onValueChange = input(OrgRegField.LAST_NAME))
                 FormFieldSpacer()
-                LoginTextField(value = state.firstName, placeholderText = "Имя", onValueChange = input(OrgRegField.FIRST_NAME))
+                LoginTextField(value = state.firstName, placeholderText = stringResource(R.string.ui_first_name), onValueChange = input(OrgRegField.FIRST_NAME))
                 FormFieldSpacer()
-                LoginTextField(value = state.middleName, placeholderText = "Отчество (необязательно)", onValueChange = input(OrgRegField.MIDDLE_NAME))
+                LoginTextField(value = state.middleName, placeholderText = stringResource(R.string.ui_middle_name_optional), onValueChange = input(OrgRegField.MIDDLE_NAME))
                 FormFieldSpacer()
-                LoginTextField(value = state.position, placeholderText = "Должность (необязательно)", onValueChange = input(OrgRegField.POSITION))
+                LoginTextField(value = state.position, placeholderText = stringResource(R.string.ui_job_title_optional), onValueChange = input(OrgRegField.POSITION))
                 FormFieldSpacer()
-                LoginTextField(value = state.password, placeholderText = "Пароль", type = TextFieldType.PASSWORD, onValueChange = input(OrgRegField.PASSWORD))
+                LoginTextField(value = state.password, placeholderText = stringResource(R.string.ui_password), type = TextFieldType.PASSWORD, onValueChange = input(OrgRegField.PASSWORD))
                 Spacer(modifier = Modifier.height(8.dp))
                 FormHint("Логин — почта ${state.email}. Если за 14 дней в организации ничего не появится, она удалится.")
             }
@@ -91,9 +93,9 @@ fun OrgRegScreen(
 
         FormPrimaryButton(
             text = when (state.step) {
-                OrgRegStep.EMAIL -> "Получить код"
-                OrgRegStep.CODE -> "Подтвердить"
-                OrgRegStep.DETAILS -> "Создать организацию"
+                OrgRegStep.EMAIL -> stringResource(R.string.ui_get_code)
+                OrgRegStep.CODE -> stringResource(R.string.ui_confirm)
+                OrgRegStep.DETAILS -> stringResource(R.string.ui_create_org)
             },
             isLoading = state.isLoading,
             onClick = { onAction(OrgRegAction.OnNextClicked) }
@@ -106,7 +108,7 @@ fun OrgRegScreen(
         // Ссылка на авторизацию — как на экране «Регистрация»
         TextButton(onClick = { onAction(OrgRegAction.OnAuthClicked) }) {
             Text(
-                text = "Авторизация",
+                text = stringResource(R.string.ui_auth_title),
                 fontSize = 14.sp,
                 color = Color(0xFF3D5AFE)
             )

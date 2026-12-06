@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.employees
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,15 +31,15 @@ fun EmployeesScreen(onBack: () -> Unit, viewModel: EmployeesViewModel = hiltView
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Сотрудники") },
+                title = { Text(stringResource(R.string.ui_employees)) },
                 navigationIcon = {
                     IconButton(enabled = !state.saving, onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back))
                     }
                 },
                 actions = {
                     IconButton(enabled = !state.loading && !state.saving, onClick = viewModel::refresh) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Обновить список")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.ui_refresh_list))
                     }
                 },
             )
@@ -51,18 +53,18 @@ fun EmployeesScreen(onBack: () -> Unit, viewModel: EmployeesViewModel = hiltView
                 state.loading -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 state.loadError != null -> {
                     Text(state.loadError.orEmpty(), color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = viewModel::refresh) { Text("Повторить") }
+                    OutlinedButton(onClick = viewModel::refresh) { Text(stringResource(R.string.ui_retry)) }
                 }
                 else -> {
                     Button(enabled = !state.saving, onClick = {
                         viewModel.clearSaveError()
                         selected = null
                         editing = true
-                    }) { Text("Добавить сотрудника") }
+                    }) { Text(stringResource(R.string.ui_add_employee)) }
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("ФИО или должность") },
+                        placeholder = { Text(stringResource(R.string.ui_name_or_job_title)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
@@ -72,7 +74,7 @@ fun EmployeesScreen(onBack: () -> Unit, viewModel: EmployeesViewModel = hiltView
                             it.details.position.contains(search, ignoreCase = true)
                     }
                     if (visible.isEmpty()) {
-                        Text(if (state.employees.isEmpty()) "Список сотрудников пуст" else "Сотрудники не найдены")
+                        Text(if (state.employees.isEmpty()) stringResource(R.string.ui_no_employees) else stringResource(R.string.ui_no_employee_matches))
                     }
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(visible, key = { it.id }) { employee ->
@@ -124,14 +126,14 @@ private fun EmployeeRow(employee: Employee, enabled: Boolean, onEdit: () -> Unit
             Text(employee.fullName, style = MaterialTheme.typography.titleMedium)
             if (employee.details.position.isNotBlank()) Text(employee.details.position)
             val access = when {
-                employee.login == null -> "Доступ не выдан"
+                employee.login == null -> stringResource(R.string.ui_access_not_granted)
                 employee.accountActive -> "Учётная запись активна · ${employee.login}"
                 else -> "Вход отключён · ${employee.login}"
             }
             Text(access, style = MaterialTheme.typography.bodyMedium)
-            TextButton(enabled = enabled, onClick = onEdit) { Text("Редактировать") }
+            TextButton(enabled = enabled, onClick = onEdit) { Text(stringResource(R.string.ui_edit)) }
             if (employee.login == null) {
-                TextButton(enabled = enabled, onClick = onGrant) { Text("Выдать доступ") }
+                TextButton(enabled = enabled, onClick = onGrant) { Text(stringResource(R.string.ui_grant_access)) }
             }
         }
     }

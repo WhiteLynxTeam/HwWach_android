@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.camera
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -270,7 +272,7 @@ fun CameraScreen(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Назад",
+                contentDescription = stringResource(R.string.ui_back),
                 tint = Color.White
             )
         }
@@ -373,7 +375,7 @@ fun CameraScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Cameraswitch,
-                    contentDescription = "Переключить камеру",
+                    contentDescription = stringResource(R.string.ui_switch_camera),
                     tint = Color.White,
                     modifier = Modifier.size(24.dp)
                 )

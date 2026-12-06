@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.mainflow.bottom_menu_screens.profile
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +58,7 @@ fun ProfileScreen(
             )
         } ?: run {
             Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = "Данные пользователя недоступны", color = MaterialTheme.colorScheme.error)
+                Text(text = stringResource(R.string.ui_user_unavailable), color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -87,7 +89,7 @@ fun ProfileContent(
         ) {
             Icon(
                 imageVector = Icons.Default.Person,
-                contentDescription = "Аватар профиля",
+                contentDescription = stringResource(R.string.ui_profile_avatar),
                 modifier = Modifier.size(64.dp),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer
             )
@@ -98,7 +100,7 @@ fun ProfileContent(
         // Full Name
         val displayName = user.fullName?.takeIf { it.isNotBlank() }
             ?: listOfNotNull(user.lastName, user.firstName, user.middleName).joinToString(" ").takeIf { it.isNotBlank() }
-            ?: "Неизвестный пользователь"
+            ?: stringResource(R.string.ui_unknown_user)
 
         Text(
             text = displayName,
@@ -126,7 +128,7 @@ fun ProfileContent(
             Column(modifier = Modifier.padding(16.dp)) {
                 ProfileInfoRow(
                     icon = Icons.Default.AccountCircle,
-                    label = "Логин",
+                    label = stringResource(R.string.ui_username),
                     value = user.username ?: "-",
                     isReadOnly = true
                 )
@@ -136,16 +138,16 @@ fun ProfileContent(
                 
                 ProfileInfoRow(
                     icon = Icons.Default.Phone,
-                    label = "Телефон",
-                    value = user.phone?.takeIf { it.isNotBlank() } ?: "Не указан"
+                    label = stringResource(R.string.ui_phone),
+                    value = user.phone?.takeIf { it.isNotBlank() } ?: stringResource(R.string.ui_not_specified)
                 )
 
                 Divider(modifier = Modifier.padding(vertical = 12.dp))
                 
                 ProfileInfoRow(
                     icon = Icons.Default.Work,
-                    label = "Организация",
-                    value = user.organizationName?.takeIf { it.isNotBlank() } ?: "Не указана"
+                    label = stringResource(R.string.ui_organization),
+                    value = user.organizationName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.ui_not_specified_f)
                 )
 
                 // номер для входа: его спрашивают у администратора
@@ -154,11 +156,11 @@ fun ProfileContent(
                     Divider(modifier = Modifier.padding(vertical = 12.dp))
                     ProfileInfoRow(
                         icon = Icons.Default.Tag,
-                        label = "Номер организации",
+                        label = stringResource(R.string.ui_organization_number),
                         value = OrgNumber.format(number),
                         trailing = {
                             IconButton(onClick = { OrgInvite.copy(context, number) }) {
-                                Icon(Icons.Default.ContentCopy, contentDescription = "Скопировать номер")
+                                Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.ui_copy_number))
                             }
                         }
                     )
@@ -168,7 +170,7 @@ fun ProfileContent(
 
                 ProfileInfoRow(
                     icon = Icons.Default.AdminPanelSettings,
-                    label = "Роль",
+                    label = stringResource(R.string.ui_role),
                     value = user.roleName?.takeIf { it.isNotBlank() } ?: "—"
                 )
 
@@ -177,11 +179,11 @@ fun ProfileContent(
                 // МОЛ — материально ответственное лицо: за ним могут числиться активы. Признак ставит админ
                 ProfileInfoRow(
                     icon = Icons.Default.LocationOn,
-                    label = "Материально ответственное лицо",
+                    label = stringResource(R.string.ui_responsible_person),
                     value = when {
-                        user.isMol -> "Да"
-                        user.molRequested -> "Просьба на рассмотрении"
-                        else -> "Нет"
+                        user.isMol -> stringResource(R.string.ui_yes)
+                        user.molRequested -> stringResource(R.string.ui_request_pending)
+                        else -> stringResource(R.string.ui_no)
                     }
                 )
             }
@@ -197,7 +199,7 @@ fun ProfileContent(
                 .height(50.dp),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Text(text = "Мне назначено", fontSize = 16.sp)
+            Text(text = stringResource(R.string.ui_assigned_to_me), fontSize = 16.sp)
         }
 
         if (!user.isMol && !user.molRequested) {
@@ -209,7 +211,7 @@ fun ProfileContent(
                     .height(50.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text(text = "Я — МОЛ (попросить признак)", fontSize = 16.sp)
+                Text(text = stringResource(R.string.ui_request_responsible_role), fontSize = 16.sp)
             }
         }
         if (molRequestMessage.isNotBlank()) {
@@ -229,7 +231,7 @@ fun ProfileContent(
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Сотрудники", fontSize = 16.sp)
+                Text(stringResource(R.string.ui_employees), fontSize = 16.sp)
             }
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(
@@ -241,7 +243,7 @@ fun ProfileContent(
             ) {
                 Icon(imageVector = Icons.Default.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(text = "Администрирование", fontSize = 16.sp)
+                Text(text = stringResource(R.string.ui_administration), fontSize = 16.sp)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -256,7 +258,7 @@ fun ProfileContent(
         ) {
             Icon(imageVector = Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Сменить пароль", fontSize = 16.sp)
+            Text(text = stringResource(R.string.ui_change_password), fontSize = 16.sp)
         }
         
         Spacer(modifier = Modifier.height(16.dp))
@@ -272,7 +274,7 @@ fun ProfileContent(
         ) {
             Icon(imageVector = Icons.AutoMirrored.Filled.ExitToApp, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(text = "Выход из аккаунта", fontSize = 16.sp)
+            Text(text = stringResource(R.string.ui_sign_out), fontSize = 16.sp)
         }
         
         Spacer(modifier = Modifier.height(16.dp))

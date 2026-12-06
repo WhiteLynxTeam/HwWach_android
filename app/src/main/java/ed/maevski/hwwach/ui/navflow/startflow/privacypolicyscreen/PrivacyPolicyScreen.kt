@@ -1,5 +1,7 @@
 package ed.maevski.hwwach.ui.navflow.startflow.privacypolicyscreen
 
+import androidx.compose.ui.res.stringResource
+import ed.maevski.hwwach.R
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -28,12 +30,12 @@ fun PrivacyPolicyScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(text = "Назад") },
+                title = { Text(text = stringResource(R.string.ui_back)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClicked) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
+                            contentDescription = stringResource(R.string.ui_back)
                         )
                     }
                 }

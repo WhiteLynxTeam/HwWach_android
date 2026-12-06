@@ -1,5 +1,9 @@
 package ed.maevski.hwwach.ui.navflow.startflow.authscreen
 
+import android.content.Context
+import ed.maevski.hwwach.common.AppLanguage
+import dagger.hilt.android.qualifiers.ApplicationContext
+import ed.maevski.hwwach.R
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ed.maevski.hwwach.domain.DomainResult
@@ -28,6 +32,7 @@ class AuthScreenViewModel @Inject constructor(
     private val checkRegistrationUseCase: CheckRegistrationUseCase,
     private val wakeUpServersUseCase: WakeUpServersUseCase,
     private val orgRepository: IOrgRepository,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AuthScreenState())
@@ -133,14 +138,14 @@ class AuthScreenViewModel @Inject constructor(
 
             //= проверка на то, если пользователь нажал авторизацию до ввода логина и пароля
             if (currentState.login.isBlank() || currentState.password.isBlank()) {
-                _state.update { it.copy(errorMessage = "Заполните все поля") }
+                _state.update { it.copy(errorMessage = AppLanguage.localize(context).getString(R.string.ui_fill_all)) }
                 return@launch
             }
 
             // Номер набран с опечаткой — контрольная цифра не сходится, на сервер не идём
             val orgNumber = currentState.orgNumber.takeIf { it.isNotBlank() }
             if (orgNumber != null && !OrgNumber.isValid(orgNumber)) {
-                _state.update { it.copy(errorMessage = "Номер организации неверный — проверьте цифры") }
+                _state.update { it.copy(errorMessage = AppLanguage.localize(context).getString(R.string.ui_invalid_org)) }
                 return@launch
             }
 
@@ -166,7 +171,7 @@ class AuthScreenViewModel @Inject constructor(
                     _state.update { 
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Неверный логин или пароль.\nПроверьте пожалуйста правильность написания"
+                            errorMessage = AppLanguage.localize(context).getString(R.string.ui_invalid_credentials)
                         ) 
                     }
                 }
@@ -186,14 +191,14 @@ class AuthScreenViewModel @Inject constructor(
                                 isLoading = false,
                                 isOrgNumberRequired = true,
                                 rememberedOrgName = null,
-                                errorMessage = "Такой логин есть в нескольких организациях.\nВведите номер организации — его знает администратор"
+                                errorMessage = AppLanguage.localize(context).getString(R.string.ui_ambiguous_username)
                             )
                         }
                     } else {
                         _state.update { 
                             it.copy(
                                 isLoading = false,
-                                errorMessage = "Ошибка сервера авторизации: ${result.code}"
+                                errorMessage = AppLanguage.localize(context).getString(R.string.ui_auth_server_error_code, result.code)
                             ) 
                         }
                     }
@@ -204,7 +209,7 @@ class AuthScreenViewModel @Inject constructor(
                     _state.update { 
                         it.copy(
                             isLoading = false,
-                            errorMessage = "Ошибка сервера авторизации"
+                            errorMessage = AppLanguage.localize(context).getString(R.string.ui_auth_server_error)
                         ) 
                     }
                 }

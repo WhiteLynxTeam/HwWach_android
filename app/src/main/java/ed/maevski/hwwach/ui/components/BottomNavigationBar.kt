@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.painterResource
 import ed.maevski.hwwach.ui.navflow.mainflow.mainscreen.InnerMainFlowNavigation
 import ed.maevski.hwwach.ui.theme.Gray250
@@ -26,16 +27,17 @@ fun BottomNavigationBar(
         containerColor = Gray250
     ) {
         menuItems.forEachIndexed { index, item ->
+            val label = stringResource(item.labelRes)
             NavigationBarItem(
                 icon = {
                     val isSelected = index == selectedTabIndex
                     val iconRes = if (isSelected) item.iconActive else item.iconInactive
                     Icon(
                         painter = painterResource(id = iconRes),
-                        contentDescription = item.label
+                        contentDescription = label
                     )
                 },
-                label = { Text(text = item.label) },
+                label = { Text(text = label) },
                 selected = index == selectedTabIndex,
                 colors = NavigationBarItemDefaults.colors(
                     indicatorColor = if (index == selectedTabIndex) {

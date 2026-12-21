@@ -18,8 +18,8 @@ android {
         applicationId = "ed.maevski.hwwach"
         minSdk = 24
         targetSdk = 36
-        versionCode = 12
-        versionName = "4.8"
+        versionCode = 13
+        versionName = "4.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
